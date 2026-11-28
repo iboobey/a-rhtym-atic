@@ -10,3 +10,22 @@ unique_name_in_owner = true
 offset_left = -40.0
 offset_right = 40.0
 offset_bottom = 400.0
+
+[node name="PressArea" type="Node2D" parent="." unique_id=1380536839]
+
+[node name="PressIndicator" type="ColorRect" parent="PressArea" unique_id=1692239143]
+unique_name_in_owner = true
+z_index = 1024
+offset_left = -40.0
+offset_top = 360.0
+offset_right = 40.0
+offset_bottom = 400.0
+color = Color(1, 1, 1, 0.27450982)
+
+[node name="PressButton" type="Button" parent="PressArea" unique_id=635271431]
+offset_left = -40.0
+offset_top = 360.0
+offset_right = 40.0
+offset_bottom = 400.0
+
+[connection signal="button_down" from="PressArea/PressButton" to="." method="_on_press_button_button_down"]

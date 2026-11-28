@@ -6,9 +6,12 @@
 
 [node name="BeatTrack" parent="." unique_id=216626159 instance=ExtResource("1_lth3i")]
 position = Vector2(276, 205)
+TRACK_NAME = "Hi-Hat"
 
 [node name="BeatTrack2" parent="." unique_id=1509470237 instance=ExtResource("1_lth3i")]
 position = Vector2(409, 205)
+TRACK_NAME = "Snare"
 
 [node name="BeatTrack3" parent="." unique_id=1302512048 instance=ExtResource("1_lth3i")]
-position = Vector2(965, 24)
+position = Vector2(537, 203)
+TRACK_NAME = "Tom"
