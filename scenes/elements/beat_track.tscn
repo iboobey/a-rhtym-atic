@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bucsxvegq4ajn"]
+
+[ext_resource type="Script" uid="uid://vj8rniarktj0" path="res://scripts/elements/beat_track.gd" id="1_wkk5q"]
+
+[node name="BeatTrack" type="Node2D" unique_id=216626159]
+script = ExtResource("1_wkk5q")
+
+[node name="Panel" type="Panel" parent="." unique_id=501775053]
+unique_name_in_owner = true
+offset_left = -40.0
+offset_right = 40.0
+offset_bottom = 400.0

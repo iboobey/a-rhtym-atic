@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://c7i0puo0w01h0"]
+
+[ext_resource type="Script" uid="uid://b7enmdtgdf7yf" path="res://scripts/elements/beat.gd" id="1_0qdk5"]
+[ext_resource type="Texture2D" uid="uid://cajwji1ojt5kc" path="res://graphics/icon.svg" id="1_gp33d"]
+
+[node name="Beat" type="Node2D" unique_id=784337801]
+script = ExtResource("1_0qdk5")
+
+[node name="BeatSprite" type="Sprite2D" parent="." unique_id=1698905185]
+position = Vector2(0, -19.999992)
+scale = Vector2(0.62499994, 0.3125)
+texture = ExtResource("1_gp33d")
