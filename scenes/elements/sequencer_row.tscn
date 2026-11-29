@@ -6,81 +6,102 @@
 [node name="SequencerRow" type="Node2D" unique_id=6023535]
 script = ExtResource("1_c3e32")
 
-[node name="BeatHBox" type="HBoxContainer" parent="." unique_id=1276138807]
-offset_left = 51.0
-offset_top = 458.0
-offset_right = 735.0
-offset_bottom = 498.0
-theme = ExtResource("2_s7juw")
-theme_override_constants/separation = 16
-
-[node name="Run" type="CheckButton" parent="BeatHBox" unique_id=206373356]
+[node name="Run" type="CheckButton" parent="." unique_id=206373356]
 unique_name_in_owner = true
-layout_mode = 2
+offset_left = 23.0
+offset_top = 460.0
+offset_right = 67.0
+offset_bottom = 500.0
+scale = Vector2(2, 2)
 theme = ExtResource("2_s7juw")
+
+[node name="BeatHBox" type="HBoxContainer" parent="." unique_id=1276138807]
+offset_left = 95.0
+offset_top = 459.0
+offset_right = 975.0
+offset_bottom = 499.0
+scale = Vector2(2, 2)
+theme = ExtResource("2_s7juw")
+theme_override_constants/separation = -8
 
 [node name="Beat_01" type="CheckBox" parent="BeatHBox" unique_id=220659717]
 unique_name_in_owner = true
+modulate = Color(0.24705882, 0.24705882, 0.24705882, 1)
 layout_mode = 2
 
 [node name="Beat_02" type="CheckBox" parent="BeatHBox" unique_id=560064243]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_03" type="CheckBox" parent="BeatHBox" unique_id=975719279]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_04" type="CheckBox" parent="BeatHBox" unique_id=1415922356]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_05" type="CheckBox" parent="BeatHBox" unique_id=578271669]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_06" type="CheckBox" parent="BeatHBox" unique_id=671522745]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_07" type="CheckBox" parent="BeatHBox" unique_id=1037730703]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_08" type="CheckBox" parent="BeatHBox" unique_id=524262971]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_09" type="CheckBox" parent="BeatHBox" unique_id=1168710149]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_10" type="CheckBox" parent="BeatHBox" unique_id=143733004]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_11" type="CheckBox" parent="BeatHBox" unique_id=459969723]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_12" type="CheckBox" parent="BeatHBox" unique_id=1226211333]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_13" type="CheckBox" parent="BeatHBox" unique_id=740269989]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_14" type="CheckBox" parent="BeatHBox" unique_id=1605948826]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_15" type="CheckBox" parent="BeatHBox" unique_id=1931996553]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Beat_16" type="CheckBox" parent="BeatHBox" unique_id=661416002]
 unique_name_in_owner = true
+modulate = Color(0.24687499, 0.24687499, 0.24687499, 1)
 layout_mode = 2
 
 [node name="Tempo_Timer" type="Timer" parent="." unique_id=51364159]
@@ -89,5 +110,5 @@ unique_name_in_owner = true
 [node name="BeatPlayer" type="AudioStreamPlayer" parent="." unique_id=2109130819]
 unique_name_in_owner = true
 
-[connection signal="toggled" from="BeatHBox/Run" to="." method="_on_run_toggled"]
+[connection signal="toggled" from="Run" to="." method="_on_run_toggled"]
 [connection signal="timeout" from="Tempo_Timer" to="." method="_on_tempo_timer_timeout"]
