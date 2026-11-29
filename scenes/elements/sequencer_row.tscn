@@ -2,24 +2,27 @@
 
 [ext_resource type="Script" uid="uid://dnsrwp2tgcdpy" path="res://scripts/elements/sequencer_row.gd" id="1_c3e32"]
 [ext_resource type="Theme" uid="uid://bk35nwrorbexp" path="res://resources/themes/sequencer.tres" id="2_s7juw"]
+[ext_resource type="Texture2D" uid="uid://cajwji1ojt5kc" path="res://graphics/icon.svg" id="3_4fdx5"]
 
-[node name="SequencerRow" type="Node2D" unique_id=6023535]
+[node name="SequencerRow" type="Control" unique_id=939393395]
+layout_mode = 3
+anchors_preset = 0
 script = ExtResource("1_c3e32")
 
 [node name="Run" type="CheckButton" parent="." unique_id=206373356]
 unique_name_in_owner = true
-offset_left = 23.0
-offset_top = 460.0
-offset_right = 67.0
-offset_bottom = 500.0
+layout_mode = 0
+offset_right = 44.0
+offset_bottom = 40.0
 scale = Vector2(2, 2)
 theme = ExtResource("2_s7juw")
 
 [node name="BeatHBox" type="HBoxContainer" parent="." unique_id=1276138807]
-offset_left = 95.0
-offset_top = 459.0
-offset_right = 975.0
-offset_bottom = 499.0
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 88.0
+offset_right = 968.0
+offset_bottom = 40.0
 scale = Vector2(2, 2)
 theme = ExtResource("2_s7juw")
 theme_override_constants/separation = -8
@@ -109,6 +112,12 @@ unique_name_in_owner = true
 
 [node name="BeatPlayer" type="AudioStreamPlayer" parent="." unique_id=2109130819]
 unique_name_in_owner = true
+
+[node name="Bar" type="Sprite2D" parent="." unique_id=1903422207]
+modulate = Color(1, 0, 0, 1)
+position = Vector2(92, 36.5)
+scale = Vector2(0.0625, 0.5546875)
+texture = ExtResource("3_4fdx5")
 
 [connection signal="toggled" from="Run" to="." method="_on_run_toggled"]
 [connection signal="timeout" from="Tempo_Timer" to="." method="_on_tempo_timer_timeout"]
