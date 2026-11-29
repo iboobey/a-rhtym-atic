@@ -1,0 +1,10 @@
+[gd_resource type="Theme" format=3 uid="uid://bk35nwrorbexp"]
+
+[ext_resource type="Texture2D" uid="uid://bs0npykh46a1p" path="res://graphics/sequencer/Note.svg" id="1_5jg7c"]
+[ext_resource type="Texture2D" uid="uid://dkq0g0d3bv4de" path="res://graphics/sequencer/Play.svg" id="1_6g2sa"]
+[ext_resource type="Texture2D" uid="uid://da7mq678nkfss" path="res://graphics/sequencer/Pause.svg" id="2_6g2sa"]
+
+[resource]
+CheckBox/icons/checked = ExtResource("1_5jg7c")
+CheckButton/icons/checked = ExtResource("1_6g2sa")
+CheckButton/icons/unchecked = ExtResource("2_6g2sa")

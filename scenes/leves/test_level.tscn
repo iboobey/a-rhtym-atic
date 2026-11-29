@@ -1,17 +1,29 @@
 [gd_scene format=3 uid="uid://66r3824xxlg3"]
 
 [ext_resource type="PackedScene" uid="uid://bucsxvegq4ajn" path="res://scenes/elements/beat_track.tscn" id="1_lth3i"]
+[ext_resource type="PackedScene" uid="uid://cuo2622vx62e" path="res://scenes/elements/sequencer_row.tscn" id="2_beyef"]
+[ext_resource type="AudioStream" uid="uid://d1u3yphibhej1" path="res://music/hihat_opened01.ogg" id="3_jgodg"]
+[ext_resource type="AudioStream" uid="uid://bjvvelss2amhx" path="res://music/snare04.ogg" id="4_ekil5"]
+[ext_resource type="AudioStream" uid="uid://dp3e5vquq3gof" path="res://music/kick01.ogg" id="5_xnglh"]
 
 [node name="Test_Level" type="Node2D" unique_id=1259883874]
 
 [node name="BeatTrack" parent="." unique_id=216626159 instance=ExtResource("1_lth3i")]
-position = Vector2(276, 205)
+position = Vector2(64, 48)
 TRACK_NAME = "Hi-Hat"
 
 [node name="BeatTrack2" parent="." unique_id=1509470237 instance=ExtResource("1_lth3i")]
-position = Vector2(409, 205)
+position = Vector2(181, 46)
 TRACK_NAME = "Snare"
 
-[node name="BeatTrack3" parent="." unique_id=1302512048 instance=ExtResource("1_lth3i")]
-position = Vector2(537, 203)
-TRACK_NAME = "Tom"
+[node name="SequencerRow" parent="." unique_id=6023535 instance=ExtResource("2_beyef")]
+position = Vector2(-18, 14)
+BEAT = ExtResource("3_jgodg")
+
+[node name="SequencerRow2" parent="." unique_id=914978024 instance=ExtResource("2_beyef")]
+position = Vector2(-25, 120)
+BEAT = ExtResource("4_ekil5")
+
+[node name="SequencerRow3" parent="." unique_id=1259932451 instance=ExtResource("2_beyef")]
+position = Vector2(-22, 61)
+BEAT = ExtResource("5_xnglh")
