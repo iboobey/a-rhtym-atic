@@ -5,6 +5,7 @@ class_name SequencerRow
 
 const TICKS_PER_BEAT : int = 48
 const ALLOWED_SUBDIVISIONS : Array[int] = [1, 2, 3, 4, 6, 8, 12]
+const SEQUENCER_THEME = preload("uid://bk35nwrorbexp")
 
 
 @export_range(40, 240, 1) var BPM : int = 120
@@ -22,6 +23,10 @@ const ALLOWED_SUBDIVISIONS : Array[int] = [1, 2, 3, 4, 6, 8, 12]
 ) var SUBDIVISIONS_PER_BEAT : int = 4
 
 
+@export_range(128.0, 1280.0, 1.0) var GRID_LENGHT : float = 1024.0
+@export_range(0, 16, 1) var CELL_GAP : int = 0 
+
+
 
 @onready var beat_player: AudioStreamPlayer = %BeatPlayer
 @onready var tempo_timer: Timer = %Tempo_Timer
@@ -29,7 +34,7 @@ const ALLOWED_SUBDIVISIONS : Array[int] = [1, 2, 3, 4, 6, 8, 12]
 @onready var bar: Sprite2D = $Bar
 
 
-var beat_array : Array[CheckBox] = []
+var beat_array : Array[Button] = []
 var note_ticks : Array[int] = []
 
 var index : int = 0
@@ -47,9 +52,12 @@ func _process(_delta: float) -> void:
 
 
 func _ready() -> void:
-	beat_player.stream = BEAT
-	default_bar_pos = bar.position
 	
+	GRID_LENGHT /= beat_h_box.scale.x
+	apply_grid_width()
+	
+	default_bar_pos = bar.position
+	beat_player.stream = BEAT
 	rebuild_grid()
 	update_timer()
 
@@ -68,35 +76,47 @@ func rebuild_grid():
 	var ticks_per_step : int = int(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
 	
 	for step in range(get_step_count()):
-		var cell : CheckBox = CheckBox.new()
+		var cell : Button = Button.new()
 		cell.name = "Step_%02d" % (step + 1)
 		cell.text = ""
+		cell.toggle_mode = true
 		cell.focus_mode = Control.FOCUS_NONE
-		cell.custom_minimum_size = Vector2(40, 40)
-		cell.size_flags_horizontal = Control.SIZE_FILL
+		cell.custom_minimum_size = Vector2(0.0, 40.0)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.size_flags_vertical = Control.SIZE_FILL
 		
-		cell.add_theme_color_override("checkbox_checked_color", PRESSED_BEAT_COLOR)
-		cell.add_theme_color_override("checkbox_unchecked_color", default_beat_color)
+		
+		cell.theme = SEQUENCER_THEME
 		
 		var tick_position : int = step * ticks_per_step
 		cell.button_pressed = note_ticks.has(tick_position)
 		
 		cell.toggled.connect(_on_cell_toggled.bind(step))
+		apply_cell_color(cell, cell.button_pressed)
 		
 		beat_h_box.add_child(cell)
 		beat_array.append(cell)
+	
 
 
 func _on_cell_toggled(is_on: bool, step: int) -> void:
-	var ticks_per_step := TICKS_PER_BEAT / SUBDIVISIONS_PER_BEAT
+	var ticks_per_step : int = int(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
 	var tick_position := step * ticks_per_step
-
+	
 	if is_on:
 		if not note_ticks.has(tick_position):
 			note_ticks.append(tick_position)
 			note_ticks.sort()
 	else:
 		note_ticks.erase(tick_position)
+	
+	apply_cell_color(beat_array[step], is_on)
+
+
+func apply_cell_color(cell : Button, is_on : bool):
+	var color : Color = PRESSED_BEAT_COLOR if is_on else default_beat_color
+	
+	cell.modulate = color
 
 
 func _on_run_toggled(toggled_on: bool) -> void:
@@ -181,3 +201,13 @@ func cell_left_in_bar_parent(cell: Control) -> Vector2:
 	var bar_parent := bar.get_parent() as CanvasItem
 	
 	return bar_parent.get_global_transform_with_canvas().affine_inverse() * cell_point_on_canvas
+
+
+func apply_grid_width():
+	beat_h_box.add_theme_constant_override("separation",CELL_GAP)
+	
+	if beat_h_box.get_parent() is Container:
+		beat_h_box.custom_minimum_size.x = GRID_LENGHT
+		beat_h_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	else:
+		beat_h_box.size.x = GRID_LENGHT
