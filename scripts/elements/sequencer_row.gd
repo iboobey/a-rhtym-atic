@@ -7,10 +7,9 @@ const TICKS_PER_BEAT : int = 48
 const ALLOWED_SUBDIVISIONS : Array[int] = [1, 2, 3, 4, 6, 8, 12]
 const SEQUENCER_THEME = preload("uid://bk35nwrorbexp")
 
-
+@export_category("Beat Metrics")
 @export_range(40, 240, 1) var BPM : int = 120
 @export var BEAT : AudioStream
-@export var PRESSED_BEAT_COLOR : Color = Color.WHITE
 
 @export_range(1, 12, 1) var BEATS_PER_BAR : int = 4
 @export_enum("Quarter:1",
@@ -22,6 +21,11 @@ const SEQUENCER_THEME = preload("uid://bk35nwrorbexp")
  "12 subdivisions:12"
 ) var SUBDIVISIONS_PER_BEAT : int = 4
 
+
+@export_category("Beat Appearance")
+@export var BEAT_COLOR_A : Color = Color.from_rgba8(63,63,63)
+@export var BEAT_COLOR_B : Color = Color.from_rgba8(80, 80, 80, 255)
+@export var PRESSED_BEAT_COLOR : Color = Color.WHITE
 
 @export_range(128.0, 1280.0, 1.0) var GRID_LENGHT : float = 1024.0
 @export_range(0, 16, 1) var CELL_GAP : int = 0 
@@ -92,16 +96,19 @@ func rebuild_grid():
 		cell.button_pressed = note_ticks.has(tick_position)
 		
 		cell.toggled.connect(_on_cell_toggled.bind(step))
-		apply_cell_color(cell, cell.button_pressed)
+		
+		var beat_group : int = floori(float(step) / float(SUBDIVISIONS_PER_BEAT))
+		
+		apply_cell_color(cell, cell.button_pressed,beat_group)
 		
 		beat_h_box.add_child(cell)
 		beat_array.append(cell)
-	
 
 
 func _on_cell_toggled(is_on: bool, step: int) -> void:
 	var ticks_per_step : int = int(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
 	var tick_position := step * ticks_per_step
+	var beat_group : int = floori(float(step) / float(SUBDIVISIONS_PER_BEAT))
 	
 	if is_on:
 		if not note_ticks.has(tick_position):
@@ -110,11 +117,18 @@ func _on_cell_toggled(is_on: bool, step: int) -> void:
 	else:
 		note_ticks.erase(tick_position)
 	
-	apply_cell_color(beat_array[step], is_on)
+	apply_cell_color(beat_array[step], is_on, beat_group)
 
 
-func apply_cell_color(cell : Button, is_on : bool):
-	var color : Color = PRESSED_BEAT_COLOR if is_on else default_beat_color
+func apply_cell_color(cell : Button, is_on : bool, beat_group : int):
+	var color : Color
+	
+	if is_on:
+		color = PRESSED_BEAT_COLOR
+	else:
+		if beat_group % 2 == 0:
+			color = BEAT_COLOR_A
+		else: color = BEAT_COLOR_B
 	
 	cell.modulate = color
 
@@ -211,3 +225,8 @@ func apply_grid_width():
 		beat_h_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	else:
 		beat_h_box.size.x = GRID_LENGHT
+
+
+func set_grid_and_clear(new_beats_per_bar : int, new_subdivisions : int):
+	note_ticks.clear()
+	set_grid(new_beats_per_bar, new_subdivisions)

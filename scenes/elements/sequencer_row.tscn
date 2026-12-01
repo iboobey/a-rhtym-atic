@@ -21,9 +21,8 @@ theme = ExtResource("2_s7juw")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 88.0
-offset_right = 603.0
-offset_bottom = 40.0
-scale = Vector2(2, 2)
+offset_right = 1118.0
+offset_bottom = 80.0
 theme = ExtResource("2_s7juw")
 
 [node name="Tempo_Timer" type="Timer" parent="." unique_id=51364159]

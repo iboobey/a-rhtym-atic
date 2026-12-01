@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://66r3824xxlg3"]
 
+[ext_resource type="Script" uid="uid://dlc3i5q3jkbwa" path="res://scripts/levels/test_level.gd" id="1_jgodg"]
 [ext_resource type="PackedScene" uid="uid://cuo2622vx62e" path="res://scenes/elements/sequencer_row.tscn" id="2_beyef"]
 [ext_resource type="AudioStream" uid="uid://d1u3yphibhej1" path="res://music/hihat_opened01.ogg" id="3_jgodg"]
 [ext_resource type="AudioStream" uid="uid://bjvvelss2amhx" path="res://music/snare04.ogg" id="4_ekil5"]
@@ -11,18 +12,19 @@
 offset_right = 40.0
 offset_bottom = 384.0
 theme_override_constants/separation = 80
+script = ExtResource("1_jgodg")
 
 [node name="SequencerRow" parent="VBoxContainer" unique_id=6023535 instance=ExtResource("2_beyef")]
 layout_mode = 2
 BEAT = ExtResource("3_jgodg")
-PRESSED_BEAT_COLOR = Color(1, 0.11804104, 0.8428738, 1)
 SUBDIVISIONS_PER_BEAT = 2
+PRESSED_BEAT_COLOR = Color(1, 0.11804104, 0.8428738, 1)
 
 [node name="SequencerRow2" parent="VBoxContainer" unique_id=914978024 instance=ExtResource("2_beyef")]
 layout_mode = 2
 BEAT = ExtResource("4_ekil5")
-PRESSED_BEAT_COLOR = Color(0.24364674, 1, 0.40318513, 1)
 SUBDIVISIONS_PER_BEAT = 3
+PRESSED_BEAT_COLOR = Color(0.24364674, 1, 0.40318513, 1)
 
 [node name="SequencerRow3" parent="VBoxContainer" unique_id=1259932451 instance=ExtResource("2_beyef")]
 layout_mode = 2
@@ -42,5 +44,13 @@ PRESSED_BEAT_COLOR = Color(0.24364674, 1, 0.40318513, 1)
 [node name="SequencerRow6" parent="VBoxContainer" unique_id=1384783749 instance=ExtResource("2_beyef")]
 layout_mode = 2
 BEAT = ExtResource("5_xnglh")
-PRESSED_BEAT_COLOR = Color(0.25247806, 0.40980846, 1, 1)
 SUBDIVISIONS_PER_BEAT = 6
+PRESSED_BEAT_COLOR = Color(0.25247806, 0.40980846, 1, 1)
+
+[node name="Button" type="Button" parent="." unique_id=1419276799]
+offset_left = 23.0
+offset_top = 510.0
+offset_right = 137.0
+offset_bottom = 638.0
+
+[connection signal="pressed" from="Button" to="VBoxContainer" method="_on_button_pressed"]
