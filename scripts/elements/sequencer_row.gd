@@ -33,16 +33,18 @@ const SEQUENCER_THEME = preload("uid://bk35nwrorbexp")
 
 
 @onready var beat_player: AudioStreamPlayer = %BeatPlayer
-@onready var tempo_timer: Timer = %Tempo_Timer
+@onready var tempo_timer: Timer = %TempoTimer
 @onready var beat_h_box: HBoxContainer = %BeatHBox
 @onready var bar: Sprite2D = $Bar
+@onready var play_stop_button: PlayStopButton = %PlayStopButton
 
 
-var beat_array : Array[Button] = []
+var beat_array : Array[BaseButton] = []
 var note_ticks : Array[int] = []
 
 var index : int = 0
 var running : bool = false
+var running_global : bool = false
 var default_beat_color : Color = Color.from_rgba8(63,63,63)
 var default_bar_pos : Vector2 
 
@@ -145,6 +147,23 @@ func _on_run_toggled(toggled_on: bool) -> void:
 		bar.position = default_bar_pos
 
 
+func start_playback():
+	if running:
+		return
+	
+	running = true
+	index = 0
+	play_current_step()
+	tempo_timer.start()
+
+
+func stop_playback():
+	running = false
+	tempo_timer.stop()
+	index = 0
+	bar.position = default_bar_pos
+
+
 func set_grid(new_beats_per_bar : int, new_subdivisions: int):
 	if not ALLOWED_SUBDIVISIONS.has(new_subdivisions):
 		push_warning("Unsupported subdivision : %d" % new_subdivisions)
@@ -227,6 +246,37 @@ func apply_grid_width():
 		beat_h_box.size.x = GRID_LENGHT
 
 
-func set_grid_and_clear(new_beats_per_bar : int, new_subdivisions : int):
+func set_grid_and_clear(new_beats_per_bar : int = BEATS_PER_BAR, new_subdivisions : int = SUBDIVISIONS_PER_BEAT):
 	note_ticks.clear()
 	set_grid(new_beats_per_bar, new_subdivisions)
+
+
+func apply_shared_grid(new_beats_per_bar : int, new_subdivisions : int, clear_notes : bool):
+	if clear_notes:
+		note_ticks.clear()
+	
+	BEATS_PER_BAR = new_beats_per_bar
+	SUBDIVISIONS_PER_BEAT = new_subdivisions
+	rebuild_grid()
+
+
+func play_step(step_index : int):
+	if step_index < 0 or step_index >= beat_array.size():
+		return
+	
+	if beat_array[step_index].button_pressed:
+		beat_player.play()
+
+
+func set_bpm(new_bpm : int):
+	BPM = new_bpm
+	
+	tempo_timer.wait_time = (60 / float(BPM) / float(SUBDIVISIONS_PER_BEAT))
+
+
+func set_play_stop_button(is_on : bool):
+	if play_stop_button.button_pressed == is_on:
+		return
+	
+	play_stop_button.set_pressed_no_signal(is_on)
+	play_stop_button.animate(is_on)

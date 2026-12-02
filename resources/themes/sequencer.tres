@@ -1,11 +1,10 @@
 [gd_resource type="Theme" format=4 uid="uid://bk35nwrorbexp"]
 
-[ext_resource type="Texture2D" uid="uid://pqgvvnu6oneg" path="res://graphics/sequencer/Note.svg" id="1_5jg7c"]
-[ext_resource type="Texture2D" uid="uid://cel32h4n46qrk" path="res://graphics/sequencer/Play.svg" id="1_6g2sa"]
-[ext_resource type="Texture2D" uid="uid://dyeuwkbju3d4g" path="res://graphics/sequencer/Pause.svg" id="2_6g2sa"]
+[ext_resource type="Texture2D" uid="uid://pqgvvnu6oneg" path="res://graphics/sequencer/note.svg" id="1_6g2sa"]
+[ext_resource type="Texture2D" uid="uid://bw3vs6742ce0q" path="res://graphics/sequencer/play_stop_button.svg" id="2_5jg7c"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3a3vq"]
-texture = ExtResource("1_5jg7c")
+texture = ExtResource("1_6g2sa")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
 texture_margin_right = 8.0
@@ -13,7 +12,7 @@ texture_margin_bottom = 8.0
 region_rect = Rect2(0, 0, 32, 32)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ekil5"]
-texture = ExtResource("1_5jg7c")
+texture = ExtResource("1_6g2sa")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
 texture_margin_right = 8.0
@@ -21,7 +20,7 @@ texture_margin_bottom = 8.0
 region_rect = Rect2(0, 0, 32, 32)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xnglh"]
-texture = ExtResource("1_5jg7c")
+texture = ExtResource("1_6g2sa")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
 texture_margin_right = 8.0
@@ -29,14 +28,14 @@ texture_margin_bottom = 8.0
 region_rect = Rect2(0, 0, 32, 32)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_uo65c"]
-texture = ExtResource("1_5jg7c")
+texture = ExtResource("1_6g2sa")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
 texture_margin_right = 8.0
 texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_jgodg"]
-texture = ExtResource("1_5jg7c")
+texture = ExtResource("1_6g2sa")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
 texture_margin_right = 8.0
@@ -820,8 +819,8 @@ Button/styles/focus = SubResource("StyleBoxTexture_ekil5")
 Button/styles/hover = SubResource("StyleBoxTexture_xnglh")
 Button/styles/normal = SubResource("StyleBoxTexture_uo65c")
 Button/styles/pressed = SubResource("StyleBoxTexture_jgodg")
-CheckBox/icons/checked = ExtResource("1_5jg7c")
-CheckBox/icons/unchecked = ExtResource("1_5jg7c")
+CheckBox/icons/checked = ExtResource("1_6g2sa")
+CheckBox/icons/unchecked = ExtResource("1_6g2sa")
 CheckButton/colors/button_checked_color = Color(1, 1, 1, 1)
 CheckButton/colors/button_unchecked_color = Color(1, 1, 1, 1)
 CheckButton/colors/font_color = Color(0.875, 0.875, 0.875, 1)
@@ -836,11 +835,11 @@ CheckButton/constants/h_separation = 4
 CheckButton/constants/outline_size = 0
 CheckButton/font_sizes/font_size = 16
 CheckButton/fonts/font = SubResource("FontFile_3mlx0")
-CheckButton/icons/checked = ExtResource("2_6g2sa")
+CheckButton/icons/checked = ExtResource("2_5jg7c")
 CheckButton/icons/checked_disabled = SubResource("DPITexture_5m8yf")
 CheckButton/icons/checked_disabled_mirrored = SubResource("DPITexture_y4cwx")
 CheckButton/icons/checked_mirrored = SubResource("DPITexture_nieey")
-CheckButton/icons/unchecked = ExtResource("1_6g2sa")
+CheckButton/icons/unchecked = ExtResource("2_5jg7c")
 CheckButton/icons/unchecked_disabled = SubResource("DPITexture_e8cdn")
 CheckButton/icons/unchecked_disabled_mirrored = SubResource("DPITexture_3y8ut")
 CheckButton/icons/unchecked_mirrored = SubResource("DPITexture_ho4li")

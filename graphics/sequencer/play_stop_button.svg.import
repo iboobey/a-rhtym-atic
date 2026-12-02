@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b250qmkgpebxe"
-path="res://.godot/imported/TurnKnob.svg-427a6e6b9c23d3a053f87f575b8c94d2.ctex"
+uid="uid://bw3vs6742ce0q"
+path="res://.godot/imported/play_stop_button.svg-97c52edaeac8f29d6e878d74e767f86c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://graphics/sequencer/TurnKnob.svg"
-dest_files=["res://.godot/imported/TurnKnob.svg-427a6e6b9c23d3a053f87f575b8c94d2.ctex"]
+source_file="res://graphics/sequencer/play_stop_button.svg"
+dest_files=["res://.godot/imported/play_stop_button.svg-97c52edaeac8f29d6e878d74e767f86c.ctex"]
 
 [params]
 

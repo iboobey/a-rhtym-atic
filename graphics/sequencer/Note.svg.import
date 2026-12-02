@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://pqgvvnu6oneg"
-path="res://.godot/imported/Note.svg-553c57716f0ebfd44f34c3553a51b6e9.ctex"
+path="res://.godot/imported/note.svg-e823b7454bcec30eaf2d311c8d524b29.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://graphics/sequencer/Note.svg"
-dest_files=["res://.godot/imported/Note.svg-553c57716f0ebfd44f34c3553a51b6e9.ctex"]
+source_file="res://graphics/sequencer/note.svg"
+dest_files=["res://.godot/imported/note.svg-e823b7454bcec30eaf2d311c8d524b29.ctex"]
 
 [params]
 
