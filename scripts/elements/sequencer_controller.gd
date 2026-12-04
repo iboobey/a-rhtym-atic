@@ -2,16 +2,18 @@ extends Control
 class_name SequencerController
 
 @export var SEQUENCER_CONTAINER : Control
-@export var PLAY_STOP_BUTTON: Button
-@export var CLEAR_BUTTON: Button
-@export var SUBDIVISIONS_PER_BEAT_BUTTON: OptionButton
-@export var BEATS_PER_BAR_BUTTON: SpinBox
-@export var BPM: HSlider
-@export var VOLUME: HSlider
+@export var PLAY_STOP_BUTTON : Button
+@export var CLEAR_BUTTON : Button
+@export var SUBDIVISIONS_PER_BEAT_BUTTON : OptionButton
+@export var BEATS_PER_BAR_BUTTON : SpinBox
+@export var BPM_BUTTON : SpinBox
+@export var VOLUME_SLIDER : HSlider
 
 
 const ALLOWED_SUBDIVISIONS : Array[int] = [1, 2, 3, 4, 6, 8, 12]
 const MAX_GRID_STEPS := 64
+
+
 
 func _ready() -> void:
 	refresh_subdivision_options()
@@ -58,19 +60,17 @@ func _on_beats_per_bar_button_value_changed(value: float) -> void:
 
 func _on_bpm_value_changed(value: float) -> void:
 	var sequencers : Array[SequencerRow]  = get_sequencers()
-	var should_resume : bool = false
+	var should_resume : Array[SequencerRow] = []
 	
 	for sequencer in sequencers:
 		if sequencer.running:
-			should_resume = true
+			should_resume.append(sequencer)
 		sequencer.stop_playback()
 	
-	for sequencer in sequencers:
-		sequencer.set_bpm(roundi(value))
+	reset_rows_to_master_bpm(roundi(value))
 	
-	if should_resume:
-		for sequencer in sequencers:
-			sequencer.start_playback()
+	for sequencer in should_resume:
+		sequencer.start_playback()
 
 
 func refresh_subdivision_options():
@@ -131,3 +131,23 @@ func apply_grid_settings(beats : int, subdivisions : int):
 	
 	for sequencer in rows_to_restart:
 		sequencer.start_playback()
+
+
+func reset_rows_to_master_bpm(new_BPM : int):
+	for sequencer in get_sequencers():
+		sequencer.reset_to_master_settings(new_BPM, sequencer.SUBDIVISIONS_PER_BEAT, sequencer.BEATS_PER_BAR, sequencer.row_volume)
+
+
+func reset_rows_to_master_subdivisions(new_subdivisions : int):
+	for sequencer in get_sequencers():
+		sequencer.reset_to_master_settings(sequencer.BPM, new_subdivisions, sequencer.BEATS_PER_BAR, sequencer.row_volume)
+
+
+func reset_rows_to_master_beats_per_bar(new_beats_per_bar : int):
+	for sequencer in get_sequencers():
+		sequencer.reset_to_master_settings(sequencer.BPM, sequencer.SUBDIVISIONS_PER_BEAT, new_beats_per_bar, sequencer.row_volume)
+
+
+func reset_rows_to_master_volume(new_volume : float):
+	for sequencer in get_sequencers():
+		sequencer.reset_to_master_settings(sequencer.BPM, sequencer.SUBDIVISIONS_PER_BEAT, sequencer.BEATS_PER_BAR, new_volume)

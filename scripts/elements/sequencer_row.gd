@@ -37,7 +37,14 @@ const SEQUENCER_THEME = preload("uid://bk35nwrorbexp")
 @onready var beat_h_box: HBoxContainer = %BeatHBox
 @onready var bar: Sprite2D = $Bar
 @onready var play_stop_button: PlayStopButton = %PlayStopButton
+@onready var settings_popup_panel: SequencerPopupPanel = %SequencerPopupPanel
 
+
+
+const MAX_GRID_STEPS : int = 64
+
+
+var row_volume : float = 1.0
 
 var beat_array : Array[BaseButton] = []
 var note_ticks : Array[int] = []
@@ -58,6 +65,12 @@ func _process(_delta: float) -> void:
 
 
 func _ready() -> void:
+	settings_popup_panel.setting_changed.connect(_on_sequencer_settings_changed)
+	settings_popup_panel.set_values(
+		SUBDIVISIONS_PER_BEAT,
+		BEATS_PER_BAR,
+		1.0
+	)
 	
 	GRID_LENGHT /= beat_h_box.scale.x
 	apply_grid_width()
@@ -184,6 +197,8 @@ func set_grid(new_beats_per_bar : int, new_subdivisions: int):
 
 func update_timer():
 	tempo_timer.wait_time = 60.0 / float(BPM) / SUBDIVISIONS_PER_BEAT
+	if running:
+		tempo_timer.start()
 
 
 func play_current_step():
@@ -280,3 +295,48 @@ func set_play_stop_button(is_on : bool):
 	
 	play_stop_button.set_pressed_no_signal(is_on)
 	play_stop_button.animate(is_on)
+
+
+func _on_setting_popup_button_pressed() -> void:
+	settings_popup_panel.popup()
+
+
+func _on_sequencer_settings_changed(subdivisions : int, beats_per_bar : int, volume : float):
+	if beats_per_bar * subdivisions > MAX_GRID_STEPS:
+		settings_popup_panel.set_values(SUBDIVISIONS_PER_BEAT, BEATS_PER_BAR, row_volume)
+		return
+	
+	SUBDIVISIONS_PER_BEAT = subdivisions
+	BEATS_PER_BAR = beats_per_bar
+	row_volume = volume
+	
+	rebuild_grid()
+	update_timer()
+	update_row_volume()
+
+
+func update_row_volume():
+	beat_player.volume_db = linear_to_db(row_volume)
+
+
+func reset_to_master_settings(
+	master_BPM : int = BPM,
+	master_subdivisions : int = SUBDIVISIONS_PER_BEAT,
+	master_beats_per_bar : int = BEATS_PER_BAR,
+	master_volume : float = row_volume
+	):
+	
+	BPM = master_BPM
+	SUBDIVISIONS_PER_BEAT = master_subdivisions
+	BEATS_PER_BAR = master_beats_per_bar
+	row_volume = master_volume
+	
+	rebuild_grid()
+	update_timer()
+	update_row_volume()
+	
+	settings_popup_panel.set_values(
+	SUBDIVISIONS_PER_BEAT,
+	BEATS_PER_BAR,
+	row_volume
+	)

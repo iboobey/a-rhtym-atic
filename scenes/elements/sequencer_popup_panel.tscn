@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://dsguo7f7510c1"]
+
+[ext_resource type="Script" uid="uid://xha4fmxuwgme" path="res://scripts/elements/sequencer_popup_panel.gd" id="1_3fcg6"]
+
+[node name="SettingsPopupPanel" type="PopupPanel" unique_id=37725599]
+oversampling_override = 1.0
+size = Vector2i(360, 110)
+visible = true
+script = ExtResource("1_3fcg6")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=663341707]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 356.0
+offset_bottom = 106.0
+theme_override_constants/separation = 8
+
+[node name="SubdivisionsPerBeatButton" type="OptionButton" parent="VBoxContainer" unique_id=1139898592]
+unique_name_in_owner = true
+layout_mode = 2
+selected = 3
+item_count = 7
+popup/item_0/text = "Quarter"
+popup/item_0/id = 1
+popup/item_1/text = "Eighth"
+popup/item_1/id = 2
+popup/item_2/text = "Triplet"
+popup/item_2/id = 3
+popup/item_3/text = "Sixteenth"
+popup/item_3/id = 4
+popup/item_4/text = "Sextuplet"
+popup/item_4/id = 6
+popup/item_5/text = "Thirty-second"
+popup/item_5/id = 8
+popup/item_6/text = "12 subdivisions"
+popup/item_6/id = 12
+
+[node name="BeatsPerBarButton" type="SpinBox" parent="VBoxContainer" unique_id=1779218025]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1.0
+max_value = 12.0
+value = 4.0
+suffix = "Beat"
+
+[node name="Volume" type="HSlider" parent="VBoxContainer" unique_id=1252590967]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1.0
+step = 0.001

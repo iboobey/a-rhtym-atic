@@ -132,8 +132,12 @@ suffix = "BPM"
 [node name="Volume" type="HSlider" parent="MassActionButtons" unique_id=718356959]
 unique_name_in_owner = true
 layout_mode = 0
-offset_right = 8.0
-offset_bottom = 16.0
+offset_left = 720.0
+offset_top = 566.0
+offset_right = 912.0
+offset_bottom = 601.0
+max_value = 1.0
+step = 0.001
 
 [connection signal="toggled" from="MassActionButtons/PlayStopButton" to="SequencerController" method="_on_play_stop_button_toggled"]
 [connection signal="pressed" from="MassActionButtons/ClearButton" to="SequencerController" method="_on_clear_button_pressed"]

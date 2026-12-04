@@ -1,0 +1,61 @@
+extends PopupPanel
+class_name SequencerPopupPanel
+
+signal setting_changed(subdivisions : int, beats_per_bar : int, volume : float)
+
+
+@onready var subdivisions_per_beat_button: OptionButton = %SubdivisionsPerBeatButton
+@onready var beats_per_bar_button: SpinBox = %BeatsPerBarButton
+@onready var volume_slider: HSlider = %Volume
+
+var syncing_controls : bool = false
+
+
+
+func _ready() -> void:
+	subdivisions_per_beat_button.item_selected.connect(_on_subdivisions_selected)
+	beats_per_bar_button.value_changed.connect(_on_beats_changed)
+	volume_slider.value_changed.connect(_on_volume_changed)
+
+
+func set_values(subdivisions : int, beats_per_bar : int, volume : float):
+	syncing_controls = true
+	
+	for i in subdivisions_per_beat_button.item_count:
+		if subdivisions_per_beat_button.get_item_id(i) == subdivisions:
+			subdivisions_per_beat_button.select(i)
+			break
+	
+	beats_per_bar_button.value = beats_per_bar
+	volume_slider.value = volume
+	
+	syncing_controls = false
+
+
+func _on_subdivisions_selected(_index : int):
+	if syncing_controls:
+		return
+	
+	emit_settings()
+
+
+func _on_beats_changed(_value : float):
+	if syncing_controls:
+		return
+	
+	emit_settings()
+
+
+func _on_volume_changed(_value : float):
+	if syncing_controls:
+		return
+	
+	emit_settings()
+
+
+func emit_settings():
+	setting_changed.emit(
+		subdivisions_per_beat_button.get_selected_id(),
+		floori(beats_per_bar_button.value),
+		volume_slider.value
+	)
