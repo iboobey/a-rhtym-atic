@@ -4,7 +4,6 @@ class_name SequencerRow
 
 
 const TICKS_PER_BEAT : int = 48
-const ALLOWED_SUBDIVISIONS : Array[int] = [1, 2, 3, 4, 6, 8, 12]
 const SEQUENCER_THEME = preload("uid://bk35nwrorbexp")
 
 @export_category("Beat Metrics")
@@ -40,8 +39,6 @@ const SEQUENCER_THEME = preload("uid://bk35nwrorbexp")
 @onready var settings_popup_panel: SequencerPopupPanel = %SequencerPopupPanel
 
 
-
-const MAX_GRID_STEPS : int = 64
 
 
 var row_volume : float = 1.0
@@ -147,15 +144,10 @@ func apply_cell_color(cell : Button, is_on : bool, beat_group : int):
 
 
 func _on_run_toggled(toggled_on: bool) -> void:
-	running = toggled_on
-	index = 0
-	
-	if running:
-		play_current_step()
-		tempo_timer.start()
+	if toggled_on:
+		start_playback()
 	else:
-		tempo_timer.stop()
-		bar.position = default_bar_pos
+		stop_playback()
 
 
 func start_playback():
@@ -304,11 +296,11 @@ func configure_grid(new_beats_per_bar : int, new_subdivisions : int, clear_notes
 		push_warning("Beats per bar must be between 1 and 12.")
 		return false
 	
-	if not ALLOWED_SUBDIVISIONS.has(new_subdivisions):
+	if not SequencerRules.ALLOWED_SUBDIVISIONS.has(new_subdivisions):
 		push_warning("Unsupported subdivision: %d" % new_subdivisions)
 		return false
 	
-	if new_beats_per_bar * new_subdivisions > MAX_GRID_STEPS:
+	if new_beats_per_bar * new_subdivisions > SequencerRules.MAX_GRID_STEPS:
 		push_warning("This grid exceeds the maximum number of steps.")
 		return false
 	

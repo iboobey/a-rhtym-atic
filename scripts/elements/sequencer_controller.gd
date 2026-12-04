@@ -10,9 +10,6 @@ class_name SequencerController
 @export var VOLUME_SLIDER : HSlider
 
 
-const ALLOWED_SUBDIVISIONS : Array[int] = [1, 2, 3, 4, 6, 8, 12]
-const MAX_GRID_STEPS := 64
-
 
 
 func _ready() -> void:
@@ -78,12 +75,12 @@ func refresh_subdivision_options():
 	
 	for index in range(SUBDIVISIONS_PER_BEAT_BUTTON.item_count):
 		var subdivisions : int = SUBDIVISIONS_PER_BEAT_BUTTON.get_item_id(index)
-		var would_exceed_limit : bool = beats * subdivisions > MAX_GRID_STEPS
+		var would_exceed_limit : bool = beats * subdivisions > SequencerRules.MAX_GRID_STEPS
 		SUBDIVISIONS_PER_BEAT_BUTTON.set_item_disabled(index, would_exceed_limit)
 	
 	var selected_id : int = SUBDIVISIONS_PER_BEAT_BUTTON.get_selected_id()
 	
-	if beats * selected_id > MAX_GRID_STEPS:
+	if beats * selected_id > SequencerRules.MAX_GRID_STEPS:
 		var fallback_index := largest_enabled_subdivisions_index()
 		
 		if fallback_index >= 0:
@@ -110,7 +107,7 @@ func apply_grid_settings(beats : int, subdivisions : int):
 	if beats < 1 or beats > 12:
 		return
 	
-	if not ALLOWED_SUBDIVISIONS.has(subdivisions):
+	if not SequencerRules.ALLOWED_SUBDIVISIONS.has(subdivisions):
 		return
 	
 	for sequencer in get_sequencers():
