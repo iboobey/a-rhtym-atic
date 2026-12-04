@@ -60,6 +60,9 @@ var playback_end_step : int = 0
 
 func _process(_delta: float) -> void:
 	move_bar()
+	
+	if not running:
+		append_chunk_if_near_end()
 
 
 func _ready() -> void:
@@ -98,6 +101,18 @@ func rebuild_grid():
 	beat_scroll.scroll_horizontal = 0
 
 
+func get_bars_per_chunk():
+	var steps_per_bar : int = get_step_count()
+	if steps_per_bar <= 0:
+		return 1
+	
+	return maxi(1, ceili(float(SequencerRules.STEPS_PER_CHUNK / float(steps_per_bar))))
+
+
+func get_steps_per_chunk():
+	return get_step_count() * get_bars_per_chunk()
+
+
 func append_step_chunk():
 	var steps_per_bar : int = get_step_count()
 	if steps_per_bar <= 0:
@@ -109,7 +124,7 @@ func append_step_chunk():
 	var total_gap_widht : float = float(CELL_GAP * gap_count)
 	var step_widht : float = maxf(1.0, (GRID_LENGHT - total_gap_widht) / float(steps_per_bar))
 	
-	var steps_to_add : int = steps_per_bar * SequencerRules.BARS_PER_CHUNK
+	var steps_to_add : int = get_steps_per_chunk()
 	
 	
 	for step in range(steps_to_add):
@@ -132,7 +147,7 @@ func append_step_chunk():
 		cell.toggled.connect(_on_cell_toggled.bind(step_index))
 		
 		
-		var step_in_bar : int = step_index * steps_per_bar
+		var step_in_bar : int = step_index % steps_per_bar
 		var beat_group : int = floori(float(step_in_bar) / float(SUBDIVISIONS_PER_BEAT))
 		
 		apply_cell_color(cell, cell.button_pressed,beat_group)
@@ -142,9 +157,34 @@ func append_step_chunk():
 		generated_step_count += 1
 
 
+func append_chunk_if_near_end():
+	if running or not is_instance_valid(beat_scroll) or get_step_count() <= 0:
+		return
+	
+	var scroll_bar := beat_scroll.get_h_scroll_bar()
+	var max_scroll : float = maxf(scroll_bar.min_value, scroll_bar.max_value - scroll_bar.page)
+	
+	if max_scroll <= 0.0:
+		var bars_generated : int = floori(float(generated_step_count) / float(get_step_count()))
+		var content_widht : float = float(bars_generated) * GRID_LENGHT
+		content_widht += float(CELL_GAP * maxi(0, bars_generated - 1))
+		
+		if content_widht <= beat_scroll.size.x:
+			append_step_chunk()
+		return
+	
+	var distance_to_end : float = max_scroll - float(beat_scroll.scroll_horizontal)
+	var bars_per_chunk : int = get_steps_per_chunk()
+	var chunk_widht : float = GRID_LENGHT * float(bars_per_chunk)
+	chunk_widht += float(CELL_GAP * maxi(0, bars_per_chunk - 1))
+	
+	if distance_to_end <= maxf(1.0, chunk_widht / 2):
+		append_step_chunk()
+
+
 func _on_cell_toggled(is_on: bool, step: int) -> void:
 	var ticks_per_step : int = int(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
-	var tick_position := step * ticks_per_step
+	var tick_position := step % ticks_per_step
 	var beat_group : int = floori(float(step) / float(SUBDIVISIONS_PER_BEAT))
 	
 	if is_on:
@@ -188,7 +228,10 @@ func get_playback_end_step():
 	var ticks_per_step : int = floori(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
 	var last_note_step : int = floori(float(last_note_tick) / float(ticks_per_step))
 	
-	var steps_per_chunk : int = get_step_count() * SequencerRules.BARS_PER_CHUNK
+	var steps_per_chunk : int = get_steps_per_chunk()
+	if steps_per_chunk <= 0:
+		return 0
+	
 	var last_chunk_number : int = floori(float(last_note_step) / float(steps_per_chunk))
 	
 	return (last_chunk_number + 1) * steps_per_chunk
@@ -201,8 +244,13 @@ func start_playback():
 	playback_end_step = get_playback_end_step()
 	
 	if playback_end_step == 0:
+		set_play_stop_button(false)
 		return
 	
+	while generated_step_count < playback_end_step:
+		append_step_chunk()
+	
+	set_play_stop_button(true)
 	running = true
 	index = 0
 	play_current_step()
@@ -210,6 +258,7 @@ func start_playback():
 
 
 func stop_playback():
+	set_play_stop_button(false)
 	running = false
 	tempo_timer.stop()
 	index = 0
@@ -352,6 +401,10 @@ func configure_grid(new_beats_per_bar : int, new_subdivisions : int, clear_notes
 		push_warning("This grid exceeds the maximum number of steps.")
 		return false
 	
+	var was_running : bool = running
+	if was_running:
+		stop_playback()
+	
 	
 	var grid_changed : bool = (new_beats_per_bar != BEATS_PER_BAR or new_subdivisions != SUBDIVISIONS_PER_BEAT)
 	
@@ -370,11 +423,16 @@ func configure_grid(new_beats_per_bar : int, new_subdivisions : int, clear_notes
 	rebuild_grid()
 	update_timer()
 	
+	if was_running:
+		start_playback()
+	
 	settings_popup_panel.set_values(SUBDIVISIONS_PER_BEAT, BEATS_PER_BAR, row_volume)
 	
 	return true
 
 
 func clear_pattern():
+	if running:
+		stop_playback()
 	note_ticks.clear()
 	rebuild_grid()
