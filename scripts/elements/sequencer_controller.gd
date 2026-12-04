@@ -44,7 +44,7 @@ func _on_play_stop_button_toggled(toggled_on: bool) -> void:
 
 func _on_clear_button_pressed() -> void:
 	for sequencer in get_sequencers():
-		sequencer.set_grid_and_clear()
+		sequencer.clear_pattern()
 
 
 func _on_subdivisions_per_beat_button_item_selected(index: int) -> void:
@@ -107,47 +107,16 @@ func largest_enabled_subdivisions_index() -> int:
 
 
 func apply_grid_settings(beats : int, subdivisions : int):
+	if beats < 1 or beats > 12:
+		return
+	
 	if not ALLOWED_SUBDIVISIONS.has(subdivisions):
 		return
 	
-	if beats * subdivisions > MAX_GRID_STEPS:
-		return
-	
-	var sequencers : Array[SequencerRow] = get_sequencers()
-	var rows_to_restart : Array[SequencerRow] = []
-	
-	
-	for sequencer in sequencers:
-		if sequencer.running:
-			rows_to_restart.append(sequencer)
-		sequencer.stop_playback()
-	
-	for sequencer in sequencers:
-		sequencer.BEATS_PER_BAR = beats
-		sequencer.SUBDIVISIONS_PER_BEAT = subdivisions
-		sequencer.note_ticks.clear()
-		sequencer.rebuild_grid()
-		sequencer.update_timer()
-	
-	for sequencer in rows_to_restart:
-		sequencer.start_playback()
+	for sequencer in get_sequencers():
+		sequencer.configure_grid(beats, subdivisions)
 
 
 func reset_rows_to_master_bpm(new_BPM : int):
 	for sequencer in get_sequencers():
 		sequencer.reset_to_master_settings(new_BPM, sequencer.SUBDIVISIONS_PER_BEAT, sequencer.BEATS_PER_BAR, sequencer.row_volume)
-
-
-func reset_rows_to_master_subdivisions(new_subdivisions : int):
-	for sequencer in get_sequencers():
-		sequencer.reset_to_master_settings(sequencer.BPM, new_subdivisions, sequencer.BEATS_PER_BAR, sequencer.row_volume)
-
-
-func reset_rows_to_master_beats_per_bar(new_beats_per_bar : int):
-	for sequencer in get_sequencers():
-		sequencer.reset_to_master_settings(sequencer.BPM, sequencer.SUBDIVISIONS_PER_BEAT, new_beats_per_bar, sequencer.row_volume)
-
-
-func reset_rows_to_master_volume(new_volume : float):
-	for sequencer in get_sequencers():
-		sequencer.reset_to_master_settings(sequencer.BPM, sequencer.SUBDIVISIONS_PER_BEAT, sequencer.BEATS_PER_BAR, new_volume)

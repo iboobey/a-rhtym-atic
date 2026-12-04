@@ -51,8 +51,6 @@ var note_ticks : Array[int] = []
 
 var index : int = 0
 var running : bool = false
-var running_global : bool = false
-var default_beat_color : Color = Color.from_rgba8(63,63,63)
 var default_bar_pos : Vector2 
 
 
@@ -177,24 +175,6 @@ func stop_playback():
 	bar.position = default_bar_pos
 
 
-func set_grid(new_beats_per_bar : int, new_subdivisions: int):
-	if not ALLOWED_SUBDIVISIONS.has(new_subdivisions):
-		push_warning("Unsupported subdivision : %d" % new_subdivisions)
-		return
-	
-	BEATS_PER_BAR = clampi(new_beats_per_bar, 1, 12)
-	SUBDIVISIONS_PER_BEAT = new_subdivisions
-	index = 0
-	
-	if is_node_ready():
-		tempo_timer.stop()
-		rebuild_grid()
-		update_timer()
-	
-	if running:
-		tempo_timer.start()
-
-
 func update_timer():
 	tempo_timer.wait_time = 60.0 / float(BPM) / SUBDIVISIONS_PER_BEAT
 	if running:
@@ -261,34 +241,6 @@ func apply_grid_width():
 		beat_h_box.size.x = GRID_LENGHT
 
 
-func set_grid_and_clear(new_beats_per_bar : int = BEATS_PER_BAR, new_subdivisions : int = SUBDIVISIONS_PER_BEAT):
-	note_ticks.clear()
-	set_grid(new_beats_per_bar, new_subdivisions)
-
-
-func apply_shared_grid(new_beats_per_bar : int, new_subdivisions : int, clear_notes : bool):
-	if clear_notes:
-		note_ticks.clear()
-	
-	BEATS_PER_BAR = new_beats_per_bar
-	SUBDIVISIONS_PER_BEAT = new_subdivisions
-	rebuild_grid()
-
-
-func play_step(step_index : int):
-	if step_index < 0 or step_index >= beat_array.size():
-		return
-	
-	if beat_array[step_index].button_pressed:
-		beat_player.play()
-
-
-func set_bpm(new_bpm : int):
-	BPM = new_bpm
-	
-	tempo_timer.wait_time = (60 / float(BPM) / float(SUBDIVISIONS_PER_BEAT))
-
-
 func set_play_stop_button(is_on : bool):
 	if play_stop_button.button_pressed == is_on:
 		return
@@ -302,17 +254,22 @@ func _on_setting_popup_button_pressed() -> void:
 
 
 func _on_sequencer_settings_changed(subdivisions : int, beats_per_bar : int, volume : float):
-	if beats_per_bar * subdivisions > MAX_GRID_STEPS:
-		settings_popup_panel.set_values(SUBDIVISIONS_PER_BEAT, BEATS_PER_BAR, row_volume)
+	if not configure_grid(beats_per_bar, subdivisions):
+		settings_popup_panel.set_values(
+			SUBDIVISIONS_PER_BEAT,
+			BEATS_PER_BAR,
+			row_volume
+		)
 		return
 	
-	SUBDIVISIONS_PER_BEAT = subdivisions
-	BEATS_PER_BAR = beats_per_bar
 	row_volume = volume
-	
-	rebuild_grid()
-	update_timer()
 	update_row_volume()
+	
+	settings_popup_panel.set_values(
+		SUBDIVISIONS_PER_BEAT,
+		BEATS_PER_BAR,
+		row_volume
+		)
 
 
 func update_row_volume():
@@ -340,3 +297,44 @@ func reset_to_master_settings(
 	BEATS_PER_BAR,
 	row_volume
 	)
+
+
+func configure_grid(new_beats_per_bar : int, new_subdivisions : int, clear_notes : bool = true):
+	if new_beats_per_bar < 1 or new_beats_per_bar > 12:
+		push_warning("Beats per bar must be between 1 and 12.")
+		return false
+	
+	if not ALLOWED_SUBDIVISIONS.has(new_subdivisions):
+		push_warning("Unsupported subdivision: %d" % new_subdivisions)
+		return false
+	
+	if new_beats_per_bar * new_subdivisions > MAX_GRID_STEPS:
+		push_warning("This grid exceeds the maximum number of steps.")
+		return false
+	
+	
+	var grid_changed : bool = (new_beats_per_bar != BEATS_PER_BAR or new_subdivisions != SUBDIVISIONS_PER_BEAT)
+	
+	if not grid_changed:
+		return true
+	
+	tempo_timer.stop()
+	
+	BEATS_PER_BAR = new_beats_per_bar
+	SUBDIVISIONS_PER_BEAT = new_subdivisions
+	index = 0
+	
+	if clear_notes:
+		note_ticks.clear()
+	
+	rebuild_grid()
+	update_timer()
+	
+	settings_popup_panel.set_values(SUBDIVISIONS_PER_BEAT, BEATS_PER_BAR, row_volume)
+	
+	return true
+
+
+func clear_pattern():
+	note_ticks.clear()
+	rebuild_grid()
