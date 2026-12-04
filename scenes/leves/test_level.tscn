@@ -138,9 +138,11 @@ offset_right = 912.0
 offset_bottom = 601.0
 max_value = 1.0
 step = 0.001
+value = 1.0
 
 [connection signal="toggled" from="MassActionButtons/PlayStopButton" to="SequencerController" method="_on_play_stop_button_toggled"]
 [connection signal="pressed" from="MassActionButtons/ClearButton" to="SequencerController" method="_on_clear_button_pressed"]
 [connection signal="item_selected" from="MassActionButtons/SubdivisionsPerBeatButton" to="SequencerController" method="_on_subdivisions_per_beat_button_item_selected"]
 [connection signal="value_changed" from="MassActionButtons/BeatsPerBarButton" to="SequencerController" method="_on_beats_per_bar_button_value_changed"]
 [connection signal="value_changed" from="MassActionButtons/BPM" to="SequencerController" method="_on_bpm_value_changed"]
+[connection signal="value_changed" from="MassActionButtons/Volume" to="SequencerController" method="_on_volume_value_changed"]

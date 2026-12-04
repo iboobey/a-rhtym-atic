@@ -117,3 +117,15 @@ func apply_grid_settings(beats : int, subdivisions : int):
 func reset_rows_to_master_bpm(new_BPM : int):
 	for sequencer in get_sequencers():
 		sequencer.reset_to_master_settings(new_BPM, sequencer.SUBDIVISIONS_PER_BEAT, sequencer.BEATS_PER_BAR, sequencer.row_volume)
+
+
+func _on_volume_value_changed(value: float) -> void:
+	var master_bus_index := AudioServer.get_bus_index("Master")
+	
+	if master_bus_index == -1:
+		return
+	
+	AudioServer.set_bus_volume_linear(
+		master_bus_index,
+		clampf(value, 0.0, 1.0)
+	)
