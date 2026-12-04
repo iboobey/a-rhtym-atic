@@ -75,12 +75,12 @@ func refresh_subdivision_options():
 	
 	for index in range(SUBDIVISIONS_PER_BEAT_BUTTON.item_count):
 		var subdivisions : int = SUBDIVISIONS_PER_BEAT_BUTTON.get_item_id(index)
-		var would_exceed_limit : bool = beats * subdivisions > SequencerRules.MAX_GRID_STEPS
+		var would_exceed_limit : bool = beats * subdivisions > SequencerRules.MAX_STEPS_PER_BAR
 		SUBDIVISIONS_PER_BEAT_BUTTON.set_item_disabled(index, would_exceed_limit)
 	
 	var selected_id : int = SUBDIVISIONS_PER_BEAT_BUTTON.get_selected_id()
 	
-	if beats * selected_id > SequencerRules.MAX_GRID_STEPS:
+	if beats * selected_id > SequencerRules.MAX_STEPS_PER_BAR:
 		var fallback_index := largest_enabled_subdivisions_index()
 		
 		if fallback_index >= 0:

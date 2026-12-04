@@ -37,9 +37,12 @@ const SEQUENCER_THEME = preload("uid://bk35nwrorbexp")
 @onready var bar: Sprite2D = $Bar
 @onready var play_stop_button: PlayStopButton = %PlayStopButton
 @onready var settings_popup_panel: SequencerPopupPanel = %SequencerPopupPanel
+@onready var beat_scroll: ScrollContainer = %BeatScroll
 
 
 
+
+var generated_step_count : int = 0
 
 var row_volume : float = 1.0
 
@@ -50,7 +53,7 @@ var index : int = 0
 var running : bool = false
 var default_bar_pos : Vector2 
 
-
+var playback_end_step : int = 0
 
 
 
@@ -86,33 +89,57 @@ func rebuild_grid():
 		child.queue_free()
 	
 	beat_array.clear()
+	generated_step_count = 0
+	index = 0
+	
+	for chunk in range(SequencerRules.INITIAL_CHUNK_COUNT):
+		append_step_chunk()
+	
+	beat_scroll.scroll_horizontal = 0
+
+
+func append_step_chunk():
+	var steps_per_bar : int = get_step_count()
+	if steps_per_bar <= 0:
+		return
 	
 	var ticks_per_step : int = int(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
 	
-	for step in range(get_step_count()):
+	var gap_count : int = maxi(steps_per_bar - 1, 0)
+	var total_gap_widht : float = float(CELL_GAP * gap_count)
+	var step_widht : float = maxf(1.0, (GRID_LENGHT - total_gap_widht) / float(steps_per_bar))
+	
+	var steps_to_add : int = steps_per_bar * SequencerRules.BARS_PER_CHUNK
+	
+	
+	for step in range(steps_to_add):
+		var step_index = generated_step_count
 		var cell : Button = Button.new()
-		cell.name = "Step_%02d" % (step + 1)
+		
+		cell.name = "Step_%04d" % (step_index + 1)
 		cell.text = ""
 		cell.toggle_mode = true
 		cell.focus_mode = Control.FOCUS_NONE
-		cell.custom_minimum_size = Vector2(0.0, 40.0)
-		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.size_flags_vertical = Control.SIZE_FILL
 		
+		cell.custom_minimum_size = Vector2(step_widht, 80.0)
+		cell.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		cell.size_flags_vertical = Control.SIZE_FILL
 		
 		cell.theme = SEQUENCER_THEME
 		
-		var tick_position : int = step * ticks_per_step
+		var tick_position : int = step_index * ticks_per_step
 		cell.button_pressed = note_ticks.has(tick_position)
+		cell.toggled.connect(_on_cell_toggled.bind(step_index))
 		
-		cell.toggled.connect(_on_cell_toggled.bind(step))
 		
-		var beat_group : int = floori(float(step) / float(SUBDIVISIONS_PER_BEAT))
+		var step_in_bar : int = step_index * steps_per_bar
+		var beat_group : int = floori(float(step_in_bar) / float(SUBDIVISIONS_PER_BEAT))
 		
 		apply_cell_color(cell, cell.button_pressed,beat_group)
 		
 		beat_h_box.add_child(cell)
 		beat_array.append(cell)
+		generated_step_count += 1
 
 
 func _on_cell_toggled(is_on: bool, step: int) -> void:
@@ -150,8 +177,30 @@ func _on_run_toggled(toggled_on: bool) -> void:
 		stop_playback()
 
 
+func get_playback_end_step():
+	if note_ticks.is_empty():
+		return 0
+	
+	var last_note_tick : int = 0
+	for tick in note_ticks:
+		last_note_tick = maxi(last_note_tick, tick)
+	
+	var ticks_per_step : int = floori(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
+	var last_note_step : int = floori(float(last_note_tick) / float(ticks_per_step))
+	
+	var steps_per_chunk : int = get_step_count() * SequencerRules.BARS_PER_CHUNK
+	var last_chunk_number : int = floori(float(last_note_step) / float(steps_per_chunk))
+	
+	return (last_chunk_number + 1) * steps_per_chunk
+
+
 func start_playback():
 	if running:
+		return
+	
+	playback_end_step = get_playback_end_step()
+	
+	if playback_end_step == 0:
 		return
 	
 	running = true
@@ -185,7 +234,12 @@ func _on_tempo_timer_timeout() -> void:
 	if not running:
 		return
 	
-	index = (index + 1) % get_step_count()
+	index += 1
+	
+	if index >= playback_end_step:
+		stop_playback()
+		return
+	
 	play_current_step()
 
 
@@ -225,12 +279,6 @@ func cell_left_in_bar_parent(cell: Control) -> Vector2:
 
 func apply_grid_width():
 	beat_h_box.add_theme_constant_override("separation",CELL_GAP)
-	
-	if beat_h_box.get_parent() is Container:
-		beat_h_box.custom_minimum_size.x = GRID_LENGHT
-		beat_h_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	else:
-		beat_h_box.size.x = GRID_LENGHT
 
 
 func set_play_stop_button(is_on : bool):
@@ -300,7 +348,7 @@ func configure_grid(new_beats_per_bar : int, new_subdivisions : int, clear_notes
 		push_warning("Unsupported subdivision: %d" % new_subdivisions)
 		return false
 	
-	if new_beats_per_bar * new_subdivisions > SequencerRules.MAX_GRID_STEPS:
+	if new_beats_per_bar * new_subdivisions > SequencerRules.MAX_STEPS_PER_BAR:
 		push_warning("This grid exceeds the maximum number of steps.")
 		return false
 	
