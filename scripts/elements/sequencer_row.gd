@@ -2,7 +2,7 @@ extends Control
 class_name SequencerRow
 
 
-
+const TOTAL_GAP_WIDHT_PER_CHUNK : float = 32.0
 const TICKS_PER_BEAT : int = 48
 const SEQUENCER_THEME = preload("uid://bk35nwrorbexp")
 
@@ -60,9 +60,6 @@ var playback_end_step : int = 0
 
 func _process(_delta: float) -> void:
 	move_bar()
-	
-	if not running:
-		append_chunk_if_near_end()
 
 
 func _ready() -> void:
@@ -101,42 +98,46 @@ func rebuild_grid():
 	beat_scroll.scroll_horizontal = 0
 
 
-func get_bars_per_chunk():
-	var steps_per_bar : int = get_step_count()
-	if steps_per_bar <= 0:
-		return 1
-	
-	return maxi(1, ceili(float(SequencerRules.STEPS_PER_CHUNK / float(steps_per_bar))))
+func get_beats_per_chunk():
+	return SequencerRules.BEATS_PER_CHUNK
 
 
 func get_steps_per_chunk():
-	return get_step_count() * get_bars_per_chunk()
+	return get_beats_per_chunk() * SUBDIVISIONS_PER_BEAT
 
 
 func append_step_chunk():
-	var steps_per_bar : int = get_step_count()
-	if steps_per_bar <= 0:
+	if BEATS_PER_BAR <= 0 or SUBDIVISIONS_PER_BEAT <= 0:
+		return
+	
+	var steps_to_add : int = get_steps_per_chunk()
+	if steps_to_add <= 0:
 		return
 	
 	var ticks_per_step : int = int(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
 	
-	var gap_count : int = maxi(steps_per_bar - 1, 0)
-	var total_gap_widht : float = float(CELL_GAP * gap_count)
-	var step_widht : float = maxf(1.0, (GRID_LENGHT - total_gap_widht) / float(steps_per_bar))
+	var chunk_width : float = (GRID_LENGHT * float(get_beats_per_chunk()) / float(BEATS_PER_BAR))
 	
-	var steps_to_add : int = get_steps_per_chunk()
+	var chunk_width_pixels : int = roundi(chunk_width)
+	var base_cell_width : int = floori(float(chunk_width_pixels) / float(steps_to_add))
+	
+	var extra_pixels : int = chunk_width_pixels - base_cell_width * steps_to_add
 	
 	
 	for step in range(steps_to_add):
 		var step_index = generated_step_count
 		var cell : Button = Button.new()
+		var cell_width : int = base_cell_width
+		
+		if step < extra_pixels:
+			cell_width += 1
 		
 		cell.name = "Step_%04d" % (step_index + 1)
 		cell.text = ""
 		cell.toggle_mode = true
 		cell.focus_mode = Control.FOCUS_NONE
 		
-		cell.custom_minimum_size = Vector2(step_widht, 80.0)
+		cell.custom_minimum_size = Vector2(cell_width, 80.0)
 		cell.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		cell.size_flags_vertical = Control.SIZE_FILL
 		
@@ -146,11 +147,10 @@ func append_step_chunk():
 		cell.button_pressed = note_ticks.has(tick_position)
 		cell.toggled.connect(_on_cell_toggled.bind(step_index))
 		
+		var beat_index : int = floori(float(step_index) / float(SUBDIVISIONS_PER_BEAT))
+		var beat_in_bar : int = beat_index % BEATS_PER_BAR
 		
-		var step_in_bar : int = step_index % steps_per_bar
-		var beat_group : int = floori(float(step_in_bar) / float(SUBDIVISIONS_PER_BEAT))
-		
-		apply_cell_color(cell, cell.button_pressed,beat_group)
+		apply_cell_color(cell, cell.button_pressed,beat_in_bar)
 		
 		beat_h_box.add_child(cell)
 		beat_array.append(cell)
@@ -184,8 +184,10 @@ func append_chunk_if_near_end():
 
 func _on_cell_toggled(is_on: bool, step: int) -> void:
 	var ticks_per_step : int = int(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
-	var tick_position := step % ticks_per_step
-	var beat_group : int = floori(float(step) / float(SUBDIVISIONS_PER_BEAT))
+	var tick_position := step * ticks_per_step
+	
+	var beat_index : int = floori(float(step) / float(SUBDIVISIONS_PER_BEAT))
+	var beat_in_bar : int = beat_index % BEATS_PER_BAR
 	
 	if is_on:
 		if not note_ticks.has(tick_position):
@@ -194,7 +196,7 @@ func _on_cell_toggled(is_on: bool, step: int) -> void:
 	else:
 		note_ticks.erase(tick_position)
 	
-	apply_cell_color(beat_array[step], is_on, beat_group)
+	apply_cell_color(beat_array[step], is_on, beat_in_bar)
 
 
 func apply_cell_color(cell : Button, is_on : bool, beat_group : int):
@@ -226,7 +228,11 @@ func get_playback_end_step():
 		last_note_tick = maxi(last_note_tick, tick)
 	
 	var ticks_per_step : int = floori(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
+	if ticks_per_step <= 0:
+		return 0
+	
 	var last_note_step : int = floori(float(last_note_tick) / float(ticks_per_step))
+	
 	
 	var steps_per_chunk : int = get_steps_per_chunk()
 	if steps_per_chunk <= 0:
@@ -327,7 +333,7 @@ func cell_left_in_bar_parent(cell: Control) -> Vector2:
 
 
 func apply_grid_width():
-	beat_h_box.add_theme_constant_override("separation",CELL_GAP)
+	beat_h_box.add_theme_constant_override("separation",0)
 
 
 func set_play_stop_button(is_on : bool):
@@ -436,3 +442,55 @@ func clear_pattern():
 		stop_playback()
 	note_ticks.clear()
 	rebuild_grid()
+
+
+func add_step_chunk():
+	if running:
+		return false
+	
+	append_step_chunk()
+	return true
+
+
+func can_remove_last_step_chunk():
+	if running:
+		return false
+	
+	var steps_per_chunk : int = get_steps_per_chunk()
+	if steps_per_chunk <= 0:
+		return false
+	
+	if generated_step_count <= steps_per_chunk * SequencerRules.INITIAL_CHUNK_COUNT:
+		return false
+	
+	var first_removed_step : int = generated_step_count - steps_per_chunk
+	var ticks_per_step : int = int(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
+	
+	var first_removed_tick : int = first_removed_step * ticks_per_step
+	var end_removed_tick : int = generated_step_count * ticks_per_step
+	
+	for tick in note_ticks:
+		if tick >= first_removed_tick and tick < end_removed_tick:
+			return false
+	
+	return true
+
+
+func remove_last_step_chunk():
+	if not can_remove_last_step_chunk():
+		return false
+	
+	var steps_per_chunk : int = get_steps_per_chunk()
+	var first_removed_step : int = generated_step_count - steps_per_chunk
+	
+	for step in range(generated_step_count - 1, first_removed_step - 1, -1):
+		var cell_index : int = beat_array.size() - 1
+		var cell : BaseButton = beat_array[cell_index]
+		
+		beat_array.pop_back()
+		beat_h_box.remove_child(cell)
+		cell.queue_free()
+	
+	generated_step_count -= steps_per_chunk
+	
+	return true

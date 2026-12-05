@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=4 uid="uid://bk35nwrorbexp"]
 
-[ext_resource type="Texture2D" uid="uid://pqgvvnu6oneg" path="res://graphics/sequencer/note.svg" id="1_6g2sa"]
+[ext_resource type="Texture2D" uid="uid://pqgvvnu6oneg" path="res://graphics/sequencer/Note.svg" id="1_6g2sa"]
 [ext_resource type="Texture2D" uid="uid://bw3vs6742ce0q" path="res://graphics/sequencer/play_stop_button.svg" id="2_5jg7c"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3a3vq"]

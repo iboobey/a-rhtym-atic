@@ -8,6 +8,17 @@ class_name SequencerController
 @export var BEATS_PER_BAR_BUTTON : SpinBox
 @export var BPM_BUTTON : SpinBox
 @export var VOLUME_SLIDER : HSlider
+@export var ADD_CHUNK_BUTTON: Button
+@export var REMOVE_CHUNK_BUTTON: Button
+@export var NAVIGATE_CHUNK_LEFT: Button
+@export var NAVIGATE_CHUNK_RIGTH: Button
+
+const SCROLL_TWEEN_DURATION : float = 0.2
+
+var scroll_tween : Tween
+var scroll_timer : Timer
+var held_scroll_value : int = 0
+
 
 
 
@@ -129,3 +140,97 @@ func _on_volume_value_changed(value: float) -> void:
 		master_bus_index,
 		clampf(value, 0.0, 1.0)
 	)
+
+
+func _on_add_chunk_button_pressed() -> void:
+	var sequencers : Array[SequencerRow] = get_sequencers()
+	
+	for sequencer in sequencers:
+		if sequencer.running:
+			return
+	
+	for sequencer in sequencers:
+		sequencer.add_step_chunk()
+
+
+func _on_remove_chunk_button_pressed() -> void:
+	var sequencers : Array[SequencerRow] = get_sequencers()
+	
+	for sequencer in sequencers:
+		if not sequencer.can_remove_last_step_chunk():
+			push_warning("Can't delete the last chunk: a row is playing, has only one chunk or has notes in its last chunk")
+			return
+	
+	for sequencer in sequencers:
+		sequencer.remove_last_step_chunk()
+
+
+func change_sequencers_scroll(value):
+	if held_scroll_value == 0:
+		return
+	
+	scroll_tween = create_tween()
+	scroll_tween.set_parallel(true)
+	scroll_tween.set_trans(Tween.TRANS_SINE)
+	scroll_tween.set_ease(Tween.EASE_IN_OUT)
+	
+	var has_movement : bool = false
+	
+	for sequencer in get_sequencers():
+		var beat_scroll : ScrollContainer = sequencer.beat_scroll
+		if not is_instance_valid(beat_scroll):
+			continue
+		
+		var scrollbar : HScrollBar = beat_scroll.get_h_scroll_bar()
+		var max_scroll : int = maxi(0, roundi(scrollbar.max_value - scrollbar.page))
+		
+		var target_scroll : int = clampi(beat_scroll.scroll_horizontal + value, 0, max_scroll)
+		
+		if target_scroll == beat_scroll.scroll_horizontal:
+			continue
+		
+		has_movement = true
+		scroll_tween.tween_property(beat_scroll, "scroll_horizontal", target_scroll, SCROLL_TWEEN_DURATION)
+		
+	if not has_movement:
+		scroll_tween.kill()
+		scroll_tween = null
+		return
+	
+	scroll_tween.finished.connect(_on_scroll_tween_finished)
+
+
+func _on_scroll_tween_finished():
+	scroll_tween = null
+	if held_scroll_value != 0:
+		change_sequencers_scroll(held_scroll_value)
+
+
+func start_scroll(value):
+	stop_scroll()
+	held_scroll_value = value
+	change_sequencers_scroll(value)
+
+
+func stop_scroll():
+	held_scroll_value = 0
+	if is_instance_valid(scroll_tween) and scroll_tween.is_running():
+		scroll_tween.kill()
+	
+	scroll_tween = null
+
+
+func _on_navigate_chunk_left_button_down() -> void:
+	start_scroll(-30)
+
+
+func _on_navigate_chunk_rigth_button_down() -> void:
+	start_scroll(30)
+
+
+func _on_navigate_chunk_left_button_up() -> void:
+	stop_scroll()
+
+
+func _on_navigate_chunk_rigth_button_up() -> void:
+	stop_scroll()

@@ -21,8 +21,10 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 55.0
 offset_right = 1083.0
-offset_bottom = 72.0
+offset_bottom = 80.0
+horizontal_scroll_mode = 3
 scroll_horizontal_by_default = true
+scroll_hint_mode = 1
 
 [node name="BeatHBox" type="HBoxContainer" parent="BeatScroll" unique_id=1276138807]
 unique_name_in_owner = true
@@ -32,23 +34,25 @@ theme = ExtResource("2_s7juw")
 [node name="SettingPopupButton" type="Button" parent="." unique_id=1864822999]
 unique_name_in_owner = true
 layout_mode = 0
+offset_top = 4.0
 offset_right = 26.564867
-offset_bottom = 62.555977
+offset_bottom = 68.26984
 scale = Vector2(1.1669549, 1.1669549)
 
 [node name="PlayStopButton" type="CheckButton" parent="." unique_id=206373356]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 31.999996
+offset_left = 31.999998
+offset_top = 3.9999998
 offset_right = 94.0
-offset_bottom = 188.0
+offset_bottom = 196.49998
 scale = Vector2(0.4, 0.4)
 theme = ExtResource("2_s7juw")
 script = ExtResource("3_ir5l7")
 
 [node name="PlayStopButtonCircle" type="Sprite2D" parent="PlayStopButton" unique_id=954721779]
 unique_name_in_owner = true
-position = Vector2(30.624994, 157.49998)
+position = Vector2(30.624992, 160)
 texture = ExtResource("3_tqt8m")
 
 [node name="TempoTimer" type="Timer" parent="." unique_id=51364159]
@@ -59,8 +63,8 @@ unique_name_in_owner = true
 
 [node name="Bar" type="Sprite2D" parent="." unique_id=1903422207]
 modulate = Color(1, 0, 0, 1)
-position = Vector2(59, 36.5)
-scale = Vector2(0.0625, 0.5546875)
+position = Vector2(59, 40)
+scale = Vector2(0.0625, 0.6015625)
 texture = ExtResource("3_4fdx5")
 
 [connection signal="pressed" from="SettingPopupButton" to="." method="_on_setting_popup_button_pressed"]
