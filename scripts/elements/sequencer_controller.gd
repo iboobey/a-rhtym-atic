@@ -1,6 +1,9 @@
 extends Control
 class_name SequencerController
 
+@export var RECORD_BUS_NAME : StringName = &"Master"
+
+@export_category("Buttons")
 @export var SEQUENCER_CONTAINER : Control
 @export var PLAY_STOP_BUTTON : Button
 @export var CLEAR_BUTTON : Button
@@ -12,9 +15,20 @@ class_name SequencerController
 @export var REMOVE_CHUNK_BUTTON: Button
 @export var NAVIGATE_CHUNK_LEFT: Button
 @export var NAVIGATE_CHUNK_RIGTH: Button
+@export var start_recording: Button
+@export var stop_recording_download: Button
+@export var download_recording: Button
 
 const SCROLL_TWEEN_DURATION : float = 0.16
 const PLAYHEAD_SCROLL_MARGIN : float = 128
+
+const TEMP_RECORDING_PATH : String = "user://a-rhytm-atic-recording.wav"
+
+var next_wav_save_number : int = 1
+var record_effect : AudioEffectRecord
+var record_bus_index : int = -1
+var record_effect_index : int = -1
+var completed_recording : AudioStreamWAV
 
 var scroll_tween : Tween
 var scroll_timer : Timer
@@ -33,9 +47,63 @@ func _process(_delta: float) -> void:
 
 func _ready() -> void:
 	refresh_subdivision_options()
+	ready_record()
+	
+	record_bus_index = AudioServer.get_bus_index("Master")
+
+	if record_bus_index == -1:
+		push_error("The Master audio bus wasn't found.")
+		return
+
+	for effect_index in range(
+		AudioServer.get_bus_effect_count(record_bus_index)
+	):
+		var effect: AudioEffect = AudioServer.get_bus_effect(
+			record_bus_index,
+			effect_index
+		)
+
+		if effect is AudioEffectRecord:
+			record_effect = effect as AudioEffectRecord
+			record_effect_index = effect_index
+			break
+
+	if record_effect == null:
+		push_error("No AudioEffectRecord was found on the Master bus.")
+	else:
+		print(
+			"Recorder cached on ",
+			AudioServer.get_bus_name(record_bus_index),
+			", controller: ",
+			get_path()
+		)
 	
 	for sequencer in get_sequencers():
 		sequencer.playback_looped.connect(teleport_sequencer_to_start)
+
+
+func ready_record():
+	for bus_index in range(AudioServer.get_bus_count()):
+		print("Audio Bus ", bus_index, ":", AudioServer.get_bus_name(bus_index))
+	
+	record_bus_index = AudioServer.get_bus_index(RECORD_BUS_NAME)
+	
+	if record_bus_index == -1 and AudioServer.get_bus_count() == 1:
+		record_bus_index = 0
+	
+	if record_bus_index == -1:
+		push_error("Recording bus not found. Set RECORD_BUS_NAME to the exact name shown in the output")
+		return
+	
+	for effect_index in range(AudioServer.get_bus_effect_count(record_bus_index)):
+		var effect : AudioEffect = AudioServer.get_bus_effect(record_bus_index, effect_index)
+		
+		if effect is AudioEffectRecord:
+			record_effect = effect as AudioEffectRecord
+			break
+	
+	if record_effect == null:
+		push_error("No AudioEffectRecord found on bus: " + AudioServer.get_bus_name(record_bus_index))
 
 
 func get_sequencers() -> Array[SequencerRow]:
@@ -260,7 +328,7 @@ func auto_scroll_playheads():
 		var viewport_rect : Rect2 = sequencer.beat_scroll.get_global_rect()
 		var cell_rect : Rect2 = cell.get_global_rect()
 		var right_limit : float = viewport_rect.end.x - PLAYHEAD_SCROLL_MARGIN
-		var needed_scroll : float = cell_rect.end.x - right_limit 
+		var needed_scroll : float = cell_rect.end.x - right_limit
 		
 		if needed_scroll > scroll_amount:
 			scroll_amount = needed_scroll
@@ -330,3 +398,90 @@ func _on_navigate_chunk_left_button_up() -> void:
 
 func _on_navigate_chunk_rigth_button_up() -> void:
 	stop_scroll()
+
+
+func find_record_effect():
+	for bus_index in range(AudioServer.get_bus_count()):
+		for effect_index in range(AudioServer.get_bus_effect_count(bus_index)):
+			var effect : AudioEffect = AudioServer.get_bus_effect(bus_index, effect_index)
+			if effect is AudioEffectRecord:
+				record_bus_index = bus_index
+				record_effect_index = effect_index
+				return effect as AudioEffectRecord
+	return null
+
+
+func _on_start_recording_pressed() -> void:
+	if record_effect == null:
+		push_error("No AudioEffectRecord is available.")
+		return
+	
+	if record_effect.is_recording_active():
+		return
+	
+	record_effect.set_recording_active(true)
+	
+	for sequencer in get_sequencers():
+		sequencer.start_playback()
+
+
+func _on_stop_recording_download_pressed() -> void:
+	if record_effect == null:
+		push_error("No AudioEffectRecord is available.")
+		return
+
+	if not record_effect.is_recording_active():
+		push_warning("Recording is not active.")
+		return
+	
+	for sequencer in get_sequencers():
+		sequencer.stop_playback()
+	
+	if is_instance_valid(PLAY_STOP_BUTTON):
+		PLAY_STOP_BUTTON.set_pressed_no_signal(false)
+	
+	completed_recording = record_effect.get_recording()
+	record_effect.set_recording_active(false)
+	
+	if completed_recording == null or completed_recording.data.is_empty():
+		push_error("The recording is empty.")
+		return
+	
+	var file_name: String = "A-rhytm-atic-%d.wav" % next_wav_save_number
+	
+	if OS.has_feature("web"):
+		# Temporary file stays in Godot's browser-backed user storage.
+		var temp_path: String = "user://temp_recording.wav"
+		var save_error: Error = completed_recording.save_to_wav(temp_path)
+	
+		if save_error != OK:
+			push_error("Could not create the WAV file. Error: %s" % save_error)
+			return
+	
+		var wav_bytes: PackedByteArray = FileAccess.get_file_as_bytes(temp_path)
+		if wav_bytes.is_empty():
+			push_error("Could not read the WAV file for download.")
+			return
+	
+		JavaScriptBridge.download_buffer(wav_bytes, file_name, "audio/wav")
+	else:
+		var downloads_dir: String = OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
+		if downloads_dir.is_empty():
+			push_error("Could not find the Downloads folder.")
+			return
+	
+		var wav_path: String = downloads_dir.path_join(file_name)
+	
+		while FileAccess.file_exists(wav_path):
+			next_wav_save_number += 1
+			file_name = "Save %d.wav" % next_wav_save_number
+			wav_path = downloads_dir.path_join(file_name)
+	
+		var save_error: Error = completed_recording.save_to_wav(wav_path)
+		if save_error != OK:
+			push_error("Could not save the WAV file. Error: %s" % save_error)
+			return
+	
+		print("WAV saved to: ", wav_path)
+	
+	next_wav_save_number += 1

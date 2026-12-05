@@ -1,4 +1,9 @@
 [gd_resource type="AudioBusLayout" format=3 uid="uid://b0jxejiv51o4o"]
 
+[sub_resource type="AudioEffectRecord" id="AudioEffectRecord_gcjdw"]
+resource_name = "Record"
+
 [resource]
 bus/0/volume_db = -0.012731552
+bus/0/effect/0/effect = SubResource("AudioEffectRecord_gcjdw")
+bus/0/effect/0/enabled = true

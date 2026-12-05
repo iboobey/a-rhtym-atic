@@ -46,7 +46,7 @@ BEAT = ExtResource("5_xnglh")
 SUBDIVISIONS_PER_BEAT = 6
 PRESSED_BEAT_COLOR = Color(0.25247806, 0.40980846, 1, 1)
 
-[node name="SequencerController" type="Control" parent="." unique_id=2020427269 node_paths=PackedStringArray("SEQUENCER_CONTAINER", "PLAY_STOP_BUTTON", "CLEAR_BUTTON", "SUBDIVISIONS_PER_BEAT_BUTTON", "BEATS_PER_BAR_BUTTON", "BPM_BUTTON", "VOLUME_SLIDER")]
+[node name="SequencerController" type="Control" parent="." unique_id=2020427269 node_paths=PackedStringArray("SEQUENCER_CONTAINER", "PLAY_STOP_BUTTON", "CLEAR_BUTTON", "SUBDIVISIONS_PER_BEAT_BUTTON", "BEATS_PER_BAR_BUTTON", "BPM_BUTTON", "VOLUME_SLIDER", "start_recording", "stop_recording_download", "download_recording")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
@@ -59,6 +59,9 @@ SUBDIVISIONS_PER_BEAT_BUTTON = NodePath("../MassActionButtons/SubdivisionsPerBea
 BEATS_PER_BAR_BUTTON = NodePath("../MassActionButtons/BeatsPerBarButton")
 BPM_BUTTON = NodePath("../MassActionButtons/BPM")
 VOLUME_SLIDER = NodePath("../MassActionButtons/Volume")
+start_recording = NodePath("../MassActionButtons/StartRecording")
+stop_recording_download = NodePath("../MassActionButtons/StopRecordingDownload")
+download_recording = NodePath("")
 
 [node name="MassActionButtons" type="Control" parent="." unique_id=1647095615]
 layout_mode = 3
@@ -174,6 +177,28 @@ offset_top = 580.0
 offset_right = 1177.0
 offset_bottom = 666.0
 
+[node name="StartRecording" type="Button" parent="MassActionButtons" unique_id=879493926]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.3000001
+offset_left = 658.0
+offset_top = 622.0
+offset_right = 659.0
+offset_bottom = 622.0
+
+[node name="StopRecordingDownload" type="Button" parent="MassActionButtons" unique_id=1884975294]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.3000001
+offset_left = 720.0
+offset_top = 622.0
+offset_right = 721.0
+offset_bottom = 622.0
+
 [connection signal="toggled" from="MassActionButtons/PlayStopButton" to="SequencerController" method="_on_play_stop_button_toggled"]
 [connection signal="pressed" from="MassActionButtons/ClearButton" to="SequencerController" method="_on_clear_button_pressed"]
 [connection signal="item_selected" from="MassActionButtons/SubdivisionsPerBeatButton" to="SequencerController" method="_on_subdivisions_per_beat_button_item_selected"]
@@ -186,3 +211,5 @@ offset_bottom = 666.0
 [connection signal="button_up" from="MassActionButtons/NavigateChunkLeft" to="SequencerController" method="_on_navigate_chunk_left_button_up"]
 [connection signal="button_down" from="MassActionButtons/NavigateChunkRigth" to="SequencerController" method="_on_navigate_chunk_rigth_button_down"]
 [connection signal="button_up" from="MassActionButtons/NavigateChunkRigth" to="SequencerController" method="_on_navigate_chunk_rigth_button_up"]
+[connection signal="pressed" from="MassActionButtons/StartRecording" to="SequencerController" method="_on_start_recording_pressed"]
+[connection signal="pressed" from="MassActionButtons/StopRecordingDownload" to="SequencerController" method="_on_stop_recording_download_pressed"]
