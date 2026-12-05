@@ -49,37 +49,7 @@ func _ready() -> void:
 	refresh_subdivision_options()
 	ready_record()
 	
-	record_bus_index = AudioServer.get_bus_index("Master")
-
-	if record_bus_index == -1:
-		push_error("The Master audio bus wasn't found.")
-		return
-
-	for effect_index in range(
-		AudioServer.get_bus_effect_count(record_bus_index)
-	):
-		var effect: AudioEffect = AudioServer.get_bus_effect(
-			record_bus_index,
-			effect_index
-		)
-
-		if effect is AudioEffectRecord:
-			record_effect = effect as AudioEffectRecord
-			record_effect_index = effect_index
-			break
-
-	if record_effect == null:
-		push_error("No AudioEffectRecord was found on the Master bus.")
-	else:
-		print(
-			"Recorder cached on ",
-			AudioServer.get_bus_name(record_bus_index),
-			", controller: ",
-			get_path()
-		)
-	
-	for sequencer in get_sequencers():
-		sequencer.playback_looped.connect(teleport_sequencer_to_start)
+	ready_record()
 
 
 func ready_record():
@@ -400,17 +370,6 @@ func _on_navigate_chunk_rigth_button_up() -> void:
 	stop_scroll()
 
 
-func find_record_effect():
-	for bus_index in range(AudioServer.get_bus_count()):
-		for effect_index in range(AudioServer.get_bus_effect_count(bus_index)):
-			var effect : AudioEffect = AudioServer.get_bus_effect(bus_index, effect_index)
-			if effect is AudioEffectRecord:
-				record_bus_index = bus_index
-				record_effect_index = effect_index
-				return effect as AudioEffectRecord
-	return null
-
-
 func _on_start_recording_pressed() -> void:
 	if record_effect == null:
 		push_error("No AudioEffectRecord is available.")
@@ -450,7 +409,6 @@ func _on_stop_recording_download_pressed() -> void:
 	var file_name: String = "A-rhytm-atic-%d.wav" % next_wav_save_number
 	
 	if OS.has_feature("web"):
-		# Temporary file stays in Godot's browser-backed user storage.
 		var temp_path: String = "user://temp_recording.wav"
 		var save_error: Error = completed_recording.save_to_wav(temp_path)
 	
@@ -474,7 +432,7 @@ func _on_stop_recording_download_pressed() -> void:
 	
 		while FileAccess.file_exists(wav_path):
 			next_wav_save_number += 1
-			file_name = "Save %d.wav" % next_wav_save_number
+			file_name = "A-rhytm-atic-%d.wav" % next_wav_save_number
 			wav_path = downloads_dir.path_join(file_name)
 	
 		var save_error: Error = completed_recording.save_to_wav(wav_path)
