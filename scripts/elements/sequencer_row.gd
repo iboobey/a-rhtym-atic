@@ -1,10 +1,13 @@
 extends Control
 class_name SequencerRow
 
+signal playback_looped
 
 const TOTAL_GAP_WIDHT_PER_CHUNK : float = 32.0
 const TICKS_PER_BEAT : int = 48
 const SEQUENCER_THEME = preload("uid://bk35nwrorbexp")
+const SCROLL_TWEEN_DURATION : float = 0.16
+
 
 @export_category("Beat Metrics")
 @export_range(40, 240, 1) var BPM : int = 120
@@ -55,7 +58,7 @@ var default_bar_pos : Vector2
 
 var playback_end_step : int = 0
 
-
+var scroll_tween : Tween
 
 
 func _process(_delta: float) -> void:
@@ -157,31 +160,6 @@ func append_step_chunk():
 		generated_step_count += 1
 
 
-func append_chunk_if_near_end():
-	if running or not is_instance_valid(beat_scroll) or get_step_count() <= 0:
-		return
-	
-	var scroll_bar := beat_scroll.get_h_scroll_bar()
-	var max_scroll : float = maxf(scroll_bar.min_value, scroll_bar.max_value - scroll_bar.page)
-	
-	if max_scroll <= 0.0:
-		var bars_generated : int = floori(float(generated_step_count) / float(get_step_count()))
-		var content_widht : float = float(bars_generated) * GRID_LENGHT
-		content_widht += float(CELL_GAP * maxi(0, bars_generated - 1))
-		
-		if content_widht <= beat_scroll.size.x:
-			append_step_chunk()
-		return
-	
-	var distance_to_end : float = max_scroll - float(beat_scroll.scroll_horizontal)
-	var bars_per_chunk : int = get_steps_per_chunk()
-	var chunk_widht : float = GRID_LENGHT * float(bars_per_chunk)
-	chunk_widht += float(CELL_GAP * maxi(0, bars_per_chunk - 1))
-	
-	if distance_to_end <= maxf(1.0, chunk_widht / 2):
-		append_step_chunk()
-
-
 func _on_cell_toggled(is_on: bool, step: int) -> void:
 	var ticks_per_step : int = int(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
 	var tick_position := step * ticks_per_step
@@ -219,42 +197,11 @@ func _on_run_toggled(toggled_on: bool) -> void:
 		stop_playback()
 
 
-func get_playback_end_step():
-	if note_ticks.is_empty():
-		return 0
-	
-	var last_note_tick : int = 0
-	for tick in note_ticks:
-		last_note_tick = maxi(last_note_tick, tick)
-	
-	var ticks_per_step : int = floori(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
-	if ticks_per_step <= 0:
-		return 0
-	
-	var last_note_step : int = floori(float(last_note_tick) / float(ticks_per_step))
-	
-	
-	var steps_per_chunk : int = get_steps_per_chunk()
-	if steps_per_chunk <= 0:
-		return 0
-	
-	var last_chunk_number : int = floori(float(last_note_step) / float(steps_per_chunk))
-	
-	return (last_chunk_number + 1) * steps_per_chunk
-
-
 func start_playback():
 	if running:
 		return
 	
-	playback_end_step = get_playback_end_step()
-	
-	if playback_end_step == 0:
-		set_play_stop_button(false)
-		return
-	
-	while generated_step_count < playback_end_step:
-		append_step_chunk()
+	playback_end_step = generated_step_count
 	
 	set_play_stop_button(true)
 	running = true
@@ -289,16 +236,16 @@ func _on_tempo_timer_timeout() -> void:
 	if not running:
 		return
 	
-	index += 1
-	
-	if index >= playback_end_step:
-		stop_playback()
-		return
+	if index >= generated_step_count - 1:
+		index = 0
+		playback_looped.emit()
+	else:
+		index += 1
 	
 	play_current_step()
 
 
-func move_bar():
+func move_bar():	
 	if not running or tempo_timer.is_stopped() or beat_array.size() < 2:
 		return
 	
@@ -494,3 +441,45 @@ func remove_last_step_chunk():
 	generated_step_count -= steps_per_chunk
 	
 	return true
+
+
+func smoothly_reveal_step(step_index : int):
+	if step_index < 0 or step_index >= beat_array.size():
+		return
+	
+	if is_instance_valid(scroll_tween) and scroll_tween.is_running():
+		return
+	
+	
+	var cell : Control = beat_array[step_index] as Control
+	var viewport_rect : Rect2 = beat_scroll.get_global_rect()
+	var cell_rect : Rect2 = cell.get_global_rect()
+	
+	var margin : float = 12.0
+	var scroll_change : float = 0.0
+	
+	if cell_rect.position.x < viewport_rect.position.x + margin:
+		scroll_change = cell_rect.position.x - (viewport_rect.position.x + margin)
+	elif cell_rect.end.x > viewport_rect.end.x - margin:
+		scroll_change = cell_rect.end.x - (viewport_rect.end.x - margin)
+	
+	if is_zero_approx(scroll_change):
+		return
+	
+	var scrollbar : HScrollBar = beat_scroll.get_h_scroll_bar()
+	var max_scroll : float = maxf(scrollbar.min_value, scrollbar.max_value - scrollbar.page)
+	var target_scroll : float = clampf(float(beat_scroll.scroll_horizontal) + scroll_change, scrollbar.min_value, max_scroll)
+	
+	if is_equal_approx(target_scroll, float(beat_scroll.scroll_horizontal)):
+		return
+	
+	scroll_tween = create_tween()
+	scroll_tween.set_trans(Tween.TRANS_SINE)
+	scroll_tween.set_ease(Tween.EASE_IN_OUT)
+	
+	scroll_tween.tween_property(
+		beat_scroll,
+		"scroll_horizontal",
+		target_scroll,
+		0.16
+	)

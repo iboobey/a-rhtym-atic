@@ -13,18 +13,29 @@ class_name SequencerController
 @export var NAVIGATE_CHUNK_LEFT: Button
 @export var NAVIGATE_CHUNK_RIGTH: Button
 
-const SCROLL_TWEEN_DURATION : float = 0.2
+const SCROLL_TWEEN_DURATION : float = 0.16
+const PLAYHEAD_SCROLL_MARGIN : float = 128
 
 var scroll_tween : Tween
 var scroll_timer : Timer
 var held_scroll_value : int = 0
 
 
-
+func _process(_delta: float) -> void:
+	if held_scroll_value != 0:
+		return
+	
+	if is_instance_valid(scroll_tween) and scroll_tween.is_running():
+		return
+	
+	auto_scroll_playheads()
 
 
 func _ready() -> void:
 	refresh_subdivision_options()
+	
+	for sequencer in get_sequencers():
+		sequencer.playback_looped.connect(teleport_sequencer_to_start)
 
 
 func get_sequencers() -> Array[SequencerRow]:
@@ -43,6 +54,7 @@ func get_sequencers() -> Array[SequencerRow]:
 func _on_play_stop_button_toggled(toggled_on: bool) -> void:
 	for sequencer in get_sequencers():
 		sequencer.set_play_stop_button(toggled_on)
+		sequencer.beat_scroll.scroll_horizontal = 0
 		
 		if toggled_on:
 			sequencer.start_playback()
@@ -96,6 +108,19 @@ func refresh_subdivision_options():
 		
 		if fallback_index >= 0:
 			SUBDIVISIONS_PER_BEAT_BUTTON.select(fallback_index)
+
+
+func teleport_sequencer_to_start():
+	held_scroll_value = 0
+	
+	if is_instance_valid(scroll_tween) and scroll_tween.is_running():
+		scroll_tween.kill()
+	
+	scroll_tween = null
+	
+	for sequencer in get_sequencers():
+		if is_instance_valid(sequencer.beat_scroll):
+			sequencer.beat_scroll.scroll_horizontal = 0
 
 
 func largest_enabled_subdivisions_index() -> int:
@@ -171,8 +196,6 @@ func change_sequencers_scroll(value):
 	
 	scroll_tween = create_tween()
 	scroll_tween.set_parallel(true)
-	scroll_tween.set_trans(Tween.TRANS_SINE)
-	scroll_tween.set_ease(Tween.EASE_IN_OUT)
 	
 	var has_movement : bool = false
 	
@@ -220,12 +243,85 @@ func stop_scroll():
 	scroll_tween = null
 
 
+func auto_scroll_playheads():
+	var sequencers : Array[SequencerRow] = get_sequencers()
+	var scroll_amount : float = 0.0
+	var reference_sequencer : SequencerRow = null
+	
+	for sequencer in sequencers:
+		if not sequencer.running:
+			continue
+		if sequencer.index < 0 or sequencer.index >= sequencer.beat_array.size():
+			continue
+		if not is_instance_valid(sequencer.beat_scroll):
+			continue
+		
+		var cell : Control = sequencer.beat_array[sequencer.index] as Control
+		var viewport_rect : Rect2 = sequencer.beat_scroll.get_global_rect()
+		var cell_rect : Rect2 = cell.get_global_rect()
+		var right_limit : float = viewport_rect.end.x - PLAYHEAD_SCROLL_MARGIN
+		var needed_scroll : float = cell_rect.end.x - right_limit 
+		
+		if needed_scroll > scroll_amount:
+			scroll_amount = needed_scroll
+			reference_sequencer = sequencer
+	
+	if scroll_amount <= 0.5 or reference_sequencer == null:
+		return
+	
+	if reference_sequencer.BEATS_PER_BAR <= 0:
+		return
+	
+	var beat_width : float = (reference_sequencer.GRID_LENGHT / float(reference_sequencer.BEATS_PER_BAR))
+	var bpm : float = float(BPM_BUTTON.value)
+	var scroll_speed : float = beat_width * bpm / 60
+	
+	if scroll_speed <= 0.0:
+		return
+	
+	var tween_duration : float = scroll_amount / scroll_speed
+	
+	scroll_tween = create_tween()
+	scroll_tween.set_parallel(true)
+	scroll_tween.set_trans(Tween.TRANS_LINEAR)
+	
+	var has_movement : bool = false
+	
+	for sequencer in sequencers:
+		if not is_instance_valid(sequencer.beat_scroll):
+			continue
+		
+		var beat_scroll : ScrollContainer = sequencer.beat_scroll
+		var scrollbar : HScrollBar = beat_scroll.get_h_scroll_bar()
+		var max_scroll : float = maxf(scrollbar.min_value, scrollbar.max_value - scrollbar.page)
+		var target_scroll : float = clampf(float(beat_scroll.scroll_horizontal) +  scroll_amount, scrollbar.min_value, max_scroll)
+		
+		
+		if is_equal_approx(target_scroll, float(beat_scroll.scroll_horizontal)):
+			continue
+		
+		has_movement = true
+		scroll_tween.tween_property(
+			beat_scroll,
+			"scroll_horizontal",
+			target_scroll,
+			tween_duration
+		)
+	
+	if not has_movement:
+		scroll_tween.kill()
+		scroll_tween = null
+		return
+	
+	scroll_tween.finished.connect(_on_scroll_tween_finished)
+
+
 func _on_navigate_chunk_left_button_down() -> void:
-	start_scroll(-30)
+	start_scroll(-72)
 
 
 func _on_navigate_chunk_rigth_button_down() -> void:
-	start_scroll(30)
+	start_scroll(72)
 
 
 func _on_navigate_chunk_left_button_up() -> void:
