@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://cajwji1ojt5kc" path="res://graphics/icon.svg" id="3_4fdx5"]
 [ext_resource type="Script" uid="uid://b6y0g2d5s0tm0" path="res://scripts/elements/play_stop_button.gd" id="3_ir5l7"]
 [ext_resource type="Texture2D" uid="uid://llc43ns1jqds" path="res://graphics/sequencer/play_stop_button_circle.svg" id="3_tqt8m"]
+[ext_resource type="Theme" uid="uid://d1f8xvlhd0c0s" path="res://resources/themes/buttons.tres" id="4_d88d7"]
 
 [node name="SequencerRow" type="Control" unique_id=939393395]
 layout_mode = 3
@@ -19,8 +20,8 @@ visible = false
 [node name="BeatScroll" type="ScrollContainer" parent="." unique_id=1023038213]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 55.0
-offset_right = 1083.0
+offset_left = 63.0
+offset_right = 1091.0
 offset_bottom = 80.0
 horizontal_scroll_mode = 3
 scroll_horizontal_by_default = true
@@ -34,17 +35,19 @@ theme = ExtResource("2_s7juw")
 [node name="SettingPopupButton" type="Button" parent="." unique_id=1864822999]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = 4.0
-offset_right = 26.564867
-offset_bottom = 68.26984
-scale = Vector2(1.1669549, 1.1669549)
+offset_top = 6.0
+offset_right = 66.0
+offset_bottom = 150.0
+scale = Vector2(0.5, 0.5)
+theme = ExtResource("4_d88d7")
+toggle_mode = true
 
 [node name="PlayStopButton" type="CheckButton" parent="." unique_id=206373356]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 31.999998
+offset_left = 39.999996
 offset_top = 3.9999998
-offset_right = 94.0
+offset_right = 102.0
 offset_bottom = 196.49998
 scale = Vector2(0.4, 0.4)
 theme = ExtResource("2_s7juw")
@@ -63,11 +66,12 @@ unique_name_in_owner = true
 
 [node name="Bar" type="Sprite2D" parent="." unique_id=1903422207]
 modulate = Color(1, 0, 0, 1)
-position = Vector2(59, 40)
-scale = Vector2(0.0625, 0.6015625)
+position = Vector2(67, 40.499996)
+scale = Vector2(0.0625, 0.61718744)
 texture = ExtResource("3_4fdx5")
 
-[connection signal="pressed" from="SettingPopupButton" to="." method="_on_setting_popup_button_pressed"]
+[connection signal="popup_hide" from="SequencerPopupPanel" to="." method="_on_sequencer_popup_panel_popup_hide"]
+[connection signal="toggled" from="SettingPopupButton" to="." method="_on_setting_popup_button_toggled"]
 [connection signal="pressed" from="PlayStopButton" to="PlayStopButton" method="_on_pressed"]
 [connection signal="toggled" from="PlayStopButton" to="." method="_on_run_toggled"]
 [connection signal="timeout" from="TempoTimer" to="." method="_on_tempo_timer_timeout"]

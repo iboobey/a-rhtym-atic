@@ -15,9 +15,10 @@ class_name SequencerController
 @export var REMOVE_CHUNK_BUTTON: Button
 @export var NAVIGATE_CHUNK_LEFT: Button
 @export var NAVIGATE_CHUNK_RIGTH: Button
-@export var start_recording: Button
-@export var stop_recording_download: Button
-@export var download_recording: Button
+@export var START_RECORDING: Button
+@export var STOP_RECORDING_DOWNLOAD: Button
+@export var DOWNLOAD_RECORDING: Button
+@export var INFO_TEXT: InfoText
 
 const SCROLL_TWEEN_DURATION : float = 0.16
 const PLAYHEAD_SCROLL_MARGIN : float = 128
@@ -34,6 +35,9 @@ var scroll_tween : Tween
 var scroll_timer : Timer
 var held_scroll_value : int = 0
 
+var defaul_info_text : String = "Info Text"
+
+var closing_popups : bool = false
 
 func _process(_delta: float) -> void:
 	if held_scroll_value != 0:
@@ -42,6 +46,8 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(scroll_tween) and scroll_tween.is_running():
 		return
 	
+	
+	
 	auto_scroll_playheads()
 
 
@@ -49,12 +55,11 @@ func _ready() -> void:
 	refresh_subdivision_options()
 	ready_record()
 	
-	ready_record()
+	for sequencer in get_sequencers():
+		sequencer.popup_clicked.connect(_on_any_popup_clicked)
 
 
 func ready_record():
-	for bus_index in range(AudioServer.get_bus_count()):
-		print("Audio Bus ", bus_index, ":", AudioServer.get_bus_name(bus_index))
 	
 	record_bus_index = AudioServer.get_bus_index(RECORD_BUS_NAME)
 	
@@ -221,6 +226,7 @@ func _on_remove_chunk_button_pressed() -> void:
 	
 	for sequencer in sequencers:
 		if not sequencer.can_remove_last_step_chunk():
+			print_info("Can't delete the last chunk: a row is playing, has only one chunk or has notes in its last chunk")
 			push_warning("Can't delete the last chunk: a row is playing, has only one chunk or has notes in its last chunk")
 			return
 	
@@ -378,7 +384,9 @@ func _on_start_recording_pressed() -> void:
 	if record_effect.is_recording_active():
 		return
 	
+	
 	record_effect.set_recording_active(true)
+	print_info("Recording is active.")
 	
 	for sequencer in get_sequencers():
 		sequencer.start_playback()
@@ -390,6 +398,7 @@ func _on_stop_recording_download_pressed() -> void:
 		return
 
 	if not record_effect.is_recording_active():
+		print_info("Recording is not active.")
 		push_warning("Recording is not active.")
 		return
 	
@@ -413,11 +422,13 @@ func _on_stop_recording_download_pressed() -> void:
 		var save_error: Error = completed_recording.save_to_wav(temp_path)
 	
 		if save_error != OK:
+			print_info("Could not create the WAV file. Error: %s" % save_error)
 			push_error("Could not create the WAV file. Error: %s" % save_error)
 			return
 	
 		var wav_bytes: PackedByteArray = FileAccess.get_file_as_bytes(temp_path)
 		if wav_bytes.is_empty():
+			print_info("Could not read the WAV file for download.")
 			push_error("Could not read the WAV file for download.")
 			return
 	
@@ -425,6 +436,7 @@ func _on_stop_recording_download_pressed() -> void:
 	else:
 		var downloads_dir: String = OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
 		if downloads_dir.is_empty():
+			print_info("Could not find the Downloads folder.")
 			push_error("Could not find the Downloads folder.")
 			return
 	
@@ -437,9 +449,28 @@ func _on_stop_recording_download_pressed() -> void:
 	
 		var save_error: Error = completed_recording.save_to_wav(wav_path)
 		if save_error != OK:
+			print_info("Could not save the WAV file. Error: %s" % save_error)
 			push_error("Could not save the WAV file. Error: %s" % save_error)
 			return
-	
-		print("WAV saved to: ", wav_path)
+		
+		print_info("WAV saved to: " + wav_path)
 	
 	next_wav_save_number += 1
+
+
+func print_info(information : String):
+	INFO_TEXT.set_ticker_text(information)
+
+
+func _on_any_popup_clicked() -> void:
+	if closing_popups:
+		return
+
+	closing_popups = true
+
+	for sequencer in get_sequencers():
+	
+		if sequencer.settings_popup_panel.visible:
+			sequencer.settings_popup_panel.hide()
+
+	closing_popups = false

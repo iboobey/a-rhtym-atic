@@ -2,6 +2,7 @@ extends Control
 class_name SequencerRow
 
 signal playback_looped
+signal popup_clicked
 
 const TOTAL_GAP_WIDHT_PER_CHUNK : float = 32.0
 const TICKS_PER_BEAT : int = 48
@@ -25,8 +26,8 @@ const SCROLL_TWEEN_DURATION : float = 0.16
 
 
 @export_category("Beat Appearance")
-@export var BEAT_COLOR_A : Color = Color.from_rgba8(63,63,63)
-@export var BEAT_COLOR_B : Color = Color.from_rgba8(80, 80, 80, 255)
+@export var BEAT_COLOR_A : Color = Color.from_rgba8(42, 45, 48)
+@export var BEAT_COLOR_B : Color = Color.from_rgba8(51, 54, 57)
 @export var PRESSED_BEAT_COLOR : Color = Color.WHITE
 
 @export_range(128.0, 1280.0, 1.0) var GRID_LENGHT : float = 1024.0
@@ -41,6 +42,7 @@ const SCROLL_TWEEN_DURATION : float = 0.16
 @onready var play_stop_button: PlayStopButton = %PlayStopButton
 @onready var settings_popup_panel: SequencerPopupPanel = %SequencerPopupPanel
 @onready var beat_scroll: ScrollContainer = %BeatScroll
+@onready var setting_popup_button: Button = %SettingPopupButton
 
 
 
@@ -59,6 +61,7 @@ var default_bar_pos : Vector2
 var playback_end_step : int = 0
 
 var scroll_tween : Tween
+
 
 
 func _process(_delta: float) -> void:
@@ -291,10 +294,6 @@ func set_play_stop_button(is_on : bool):
 	play_stop_button.animate(is_on)
 
 
-func _on_setting_popup_button_pressed() -> void:
-	settings_popup_panel.popup()
-
-
 func _on_sequencer_settings_changed(subdivisions : int, beats_per_bar : int, volume : float):
 	if not configure_grid(beats_per_bar, subdivisions):
 		settings_popup_panel.set_values(
@@ -483,3 +482,16 @@ func smoothly_reveal_step(step_index : int):
 		target_scroll,
 		0.16
 	)
+
+
+func _on_setting_popup_button_toggled(toggled_on: bool) -> void:
+	popup_clicked.emit()
+	if toggled_on:
+		setting_popup_button.button_pressed = true
+		settings_popup_panel.popup()
+	else:
+		settings_popup_panel.hide()
+
+
+func _on_sequencer_popup_panel_popup_hide() -> void:
+	setting_popup_button.set_pressed_no_signal(false)
