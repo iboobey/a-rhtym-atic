@@ -70,6 +70,16 @@ position = Vector2(67, 40.499996)
 scale = Vector2(0.0625, 0.61718744)
 texture = ExtResource("3_4fdx5")
 
+[node name="Label" type="Label" parent="." unique_id=2049494359]
+layout_mode = 0
+offset_left = -124.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = 65.0
+theme = ExtResource("4_d88d7")
+theme_override_font_sizes/font_size = 16
+text = "DRUMS"
+
 [connection signal="popup_hide" from="SequencerPopupPanel" to="." method="_on_sequencer_popup_panel_popup_hide"]
 [connection signal="toggled" from="SettingPopupButton" to="." method="_on_setting_popup_button_toggled"]
 [connection signal="pressed" from="PlayStopButton" to="PlayStopButton" method="_on_pressed"]

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dlc3i5q3jkbwa" path="res://scripts/elements/sequencer_controller.gd" id="1_jgodg"]
 [ext_resource type="PackedScene" uid="uid://cuo2622vx62e" path="res://scenes/elements/sequencer_row.tscn" id="2_beyef"]
-[ext_resource type="AudioStream" path="res://music/hihat_opened01.ogg" id="3_jgodg"]
+[ext_resource type="AudioStream" uid="uid://cldh5r1tguvj6" path="res://music/bassdrum01.ogg" id="3_jgodg"]
 [ext_resource type="Theme" uid="uid://d1f8xvlhd0c0s" path="res://resources/themes/buttons.tres" id="6_51eje"]
 [ext_resource type="Script" uid="uid://cpsebwqm2ermh" path="res://scripts/elements/info_text.gd" id="6_ekil5"]
 [ext_resource type="Texture2D" uid="uid://coytm2xn03spq" path="res://graphics/main_ui/icons/StartRecord.svg" id="6_htqsk"]
@@ -307,15 +307,6 @@ clip_text = true
 script = ExtResource("6_ekil5")
 DEFAULT_TEXT = "Info Text Will Be Displayed"
 RETURN_TO_DEFAULT_AFTER = 6.0
-
-[node name="Label" type="Label" parent="." unique_id=1178165431]
-offset_left = 31.0
-offset_top = 180.0
-offset_right = 143.0
-offset_bottom = 235.0
-theme = ExtResource("6_51eje")
-theme_override_font_sizes/font_size = 16
-text = "DRUMS"
 
 [connection signal="toggled" from="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/PlayStopButton" to="SequencerController" method="_on_play_stop_button_toggled"]
 [connection signal="pressed" from="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/StartRecording" to="SequencerController" method="_on_start_recording_pressed"]

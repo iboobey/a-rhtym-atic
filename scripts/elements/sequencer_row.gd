@@ -354,31 +354,23 @@ func configure_grid(new_beats_per_bar : int, new_subdivisions : int, clear_notes
 		return false
 	
 	var was_running : bool = running
-	if was_running:
-		stop_playback()
-	
-	
-	var grid_changed : bool = (new_beats_per_bar != BEATS_PER_BAR or new_subdivisions != SUBDIVISIONS_PER_BEAT)
-	
-	if not grid_changed:
-		return true
-	
-	tempo_timer.stop()
+	var old_subdivisions := SUBDIVISIONS_PER_BEAT
+	var beat_position : float = float(index) / float(old_subdivisions) if old_subdivisions > 0 else 0.0
 	
 	BEATS_PER_BAR = new_beats_per_bar
 	SUBDIVISIONS_PER_BEAT = new_subdivisions
-	index = 0
-	
-	if clear_notes:
-		note_ticks.clear()
-	
 	rebuild_grid()
+	
+	index = clampi(roundi(beat_position * float(new_subdivisions)), 0, maxi(beat_array.size() - 1, 0))
+	
 	update_timer()
+	running = was_running
 	
-	if was_running:
-		start_playback()
-	
-	settings_popup_panel.set_values(SUBDIVISIONS_PER_BEAT, BEATS_PER_BAR, row_volume)
+	settings_popup_panel.set_values(
+		SUBDIVISIONS_PER_BEAT,
+		BEATS_PER_BAR,
+		row_volume
+	)
 	
 	return true
 
