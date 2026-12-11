@@ -20,10 +20,25 @@ class_name SequencerController
 @export var DOWNLOAD_RECORDING: Button
 @export var INFO_TEXT: InfoText
 
+
+
 const SCROLL_TWEEN_DURATION : float = 0.16
 const PLAYHEAD_SCROLL_MARGIN : float = 128
 
 const TEMP_RECORDING_PATH : String = "user://a-rhytm-atic-recording.wav"
+
+const TICKS_PER_BEAT : int = 48
+const CLOCK_QUANTUM_TICKS : int = 2
+
+
+var transport_running : bool = false
+var transport_bpm : float = 120.0
+var transport_anchor_usec : int = 0
+var position_at_anchor : float = 0.0
+var next_dispatch_tick : int = 0
+var sequencer_transport_array : Array[SequencerRow] = []
+
+
 
 var next_wav_save_number : int = 1
 var record_effect : AudioEffectRecord
@@ -39,7 +54,13 @@ var defaul_info_text : String = "Info Text"
 
 var closing_popups : bool = false
 
+
+
+
+
+
 func _process(_delta: float) -> void:
+	advance_shared_clock()
 	if held_scroll_value != 0:
 		return
 	
@@ -55,8 +76,13 @@ func _ready() -> void:
 	refresh_subdivision_options()
 	ready_record()
 	
-	for sequencer in get_sequencers():
+	transport_bpm = BPM_BUTTON.value
+	sequencer_transport_array = get_sequencers()
+	
+	for sequencer in sequencer_transport_array:
+		sequencer.CONTROLLER = self
 		sequencer.popup_clicked.connect(_on_any_popup_clicked)
+		sequencer.playback_requested.connect(_on_sequencer_playback_requested)
 
 
 func ready_record():
@@ -95,14 +121,11 @@ func get_sequencers() -> Array[SequencerRow]:
 
 
 func _on_play_stop_button_toggled(toggled_on: bool) -> void:
-	for sequencer in get_sequencers():
-		sequencer.set_play_stop_button(toggled_on)
-		sequencer.beat_scroll.scroll_horizontal = 0
-		
-		if toggled_on:
-			sequencer.start_playback()
-		else:
-			sequencer.stop_playback()
+	if toggled_on:
+		teleport_sequencer_to_start()
+		start_all_sequencers()
+	else:
+		stop_all_sequencers()
 
 
 func _on_clear_button_pressed() -> void:
@@ -122,18 +145,21 @@ func _on_beats_per_bar_button_value_changed(value: float) -> void:
 
 
 func _on_bpm_value_changed(value: float) -> void:
-	var sequencers : Array[SequencerRow]  = get_sequencers()
-	var should_resume : Array[SequencerRow] = []
+	var new_bpm : float = clampf(value, 40.0, 240.0)
+	if is_equal_approx(new_bpm, transport_bpm):
+		return
 	
-	for sequencer in sequencers:
-		if sequencer.running:
-			should_resume.append(sequencer)
-		sequencer.stop_playback()
+	var now_usec := Time.get_ticks_usec()
 	
-	reset_rows_to_master_bpm(roundi(value))
+	if transport_running:
+		advance_shared_clock(now_usec)
+		position_at_anchor = get_transport_ticks_at(now_usec)
+		transport_anchor_usec = now_usec
 	
-	for sequencer in should_resume:
-		sequencer.start_playback()
+	transport_bpm = new_bpm
+	
+	for sequencer in get_sequencers():
+		sequencer.BPM = roundi(new_bpm)
 
 
 func refresh_subdivision_options():
@@ -388,8 +414,7 @@ func _on_start_recording_pressed() -> void:
 	record_effect.set_recording_active(true)
 	print_info("Recording is active.")
 	
-	for sequencer in get_sequencers():
-		sequencer.start_playback()
+	start_all_sequencers()
 
 
 func _on_stop_recording_download_pressed() -> void:
@@ -402,8 +427,7 @@ func _on_stop_recording_download_pressed() -> void:
 		push_warning("Recording is not active.")
 		return
 	
-	for sequencer in get_sequencers():
-		sequencer.stop_playback()
+	stop_all_sequencers()
 	
 	if is_instance_valid(PLAY_STOP_BUTTON):
 		PLAY_STOP_BUTTON.set_pressed_no_signal(false)
@@ -469,8 +493,88 @@ func _on_any_popup_clicked() -> void:
 	closing_popups = true
 
 	for sequencer in get_sequencers():
-	
 		if sequencer.settings_popup_panel.visible:
 			sequencer.settings_popup_panel.hide()
 
 	closing_popups = false
+
+
+func get_transport_ticks_at(now_usec : int):
+	if not transport_running:
+		return position_at_anchor
+	
+	var elapsed_usec : int = maxi(0, now_usec - transport_anchor_usec)
+	return position_at_anchor + float(elapsed_usec) * transport_bpm * TICKS_PER_BEAT * 60_000_000.0
+
+
+func get_transport_ticks():
+	return get_transport_ticks_at(Time.get_ticks_usec())
+
+
+func start_transport(reset_to_zero : bool = true):
+	if reset_to_zero:
+		position_at_anchor = 0.0
+		next_dispatch_tick = 0
+	elif not transport_running:
+		next_dispatch_tick = (floori(position_at_anchor / CLOCK_QUANTUM_TICKS) + 1) * CLOCK_QUANTUM_TICKS
+	
+	transport_anchor_usec = Time.get_ticks_usec()
+	transport_running = true
+	advance_shared_clock()
+
+
+func stop_transport(reset_to_zero : bool = true):
+	if transport_running:
+		position_at_anchor = get_transport_ticks()
+	
+	transport_running = false
+	if reset_to_zero:
+		position_at_anchor = 0.0
+
+
+func advance_shared_clock(now_usec : int = -1):
+	if not transport_running:
+		return
+	
+	if now_usec < 0:
+		now_usec = Time.get_ticks_usec()
+	
+	var current_tick = get_transport_ticks_at(now_usec)
+	var latest_due_tick := (floori(current_tick / CLOCK_QUANTUM_TICKS) * CLOCK_QUANTUM_TICKS)
+	
+	while next_dispatch_tick <= latest_due_tick:
+		for sequencer in sequencer_transport_array:
+			if sequencer.running:
+				sequencer.on_shared_clock_tick(next_dispatch_tick)
+				
+		next_dispatch_tick += CLOCK_QUANTUM_TICKS
+
+
+func _on_sequencer_playback_requested(sequencer : SequencerRow, enabled : bool):
+	sequencer.set_transport_enabled(enabled)
+	
+	if enabled:
+		if not transport_running:
+			start_transport(true)
+		return
+	
+	for row in sequencer_transport_array:
+		if row.running:
+			return
+	
+	stop_transport(true)
+	PLAY_STOP_BUTTON.set_pressed_no_signal(false)
+
+
+func start_all_sequencers():
+	for sequencer in get_sequencers():
+		sequencer.set_transport_enabled(true)
+	
+	start_transport(true)
+
+
+func stop_all_sequencers(): 
+	stop_transport(true)
+	
+	for sequencer in get_sequencers():
+		sequencer.set_transport_enabled(false)

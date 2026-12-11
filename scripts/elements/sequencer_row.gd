@@ -1,6 +1,7 @@
 extends Control
 class_name SequencerRow
 
+signal playback_requested(row : SequencerRow, enabled : bool)
 signal playback_looped
 signal popup_clicked
 
@@ -33,10 +34,9 @@ const SCROLL_TWEEN_DURATION : float = 0.16
 @export_range(128.0, 1280.0, 1.0) var GRID_LENGHT : float = 1024.0
 @export_range(0, 16, 1) var CELL_GAP : int = 0 
 
-
+@export var CONTROLLER : SequencerController
 
 @onready var beat_player: AudioStreamPlayer = %BeatPlayer
-@onready var tempo_timer: Timer = %TempoTimer
 @onready var beat_h_box: HBoxContainer = %BeatHBox
 @onready var bar: Sprite2D = $Bar
 @onready var play_stop_button: PlayStopButton = %PlayStopButton
@@ -82,7 +82,6 @@ func _ready() -> void:
 	default_bar_pos = bar.position
 	beat_player.stream = BEAT
 	rebuild_grid()
-	update_timer()
 
 
 func get_step_count():
@@ -194,10 +193,7 @@ func apply_cell_color(cell : Button, is_on : bool, beat_group : int):
 
 
 func _on_run_toggled(toggled_on: bool) -> void:
-	if toggled_on:
-		start_playback()
-	else:
-		stop_playback()
+	playback_requested.emit(self, toggled_on)
 
 
 func start_playback():
@@ -210,21 +206,13 @@ func start_playback():
 	running = true
 	index = 0
 	play_current_step()
-	tempo_timer.start()
 
 
 func stop_playback():
 	set_play_stop_button(false)
 	running = false
-	tempo_timer.stop()
 	index = 0
 	bar.position = default_bar_pos
-
-
-func update_timer():
-	tempo_timer.wait_time = 60.0 / float(BPM) / SUBDIVISIONS_PER_BEAT
-	if running:
-		tempo_timer.start()
 
 
 func play_current_step():
@@ -235,43 +223,41 @@ func play_current_step():
 		beat_player.play()
 
 
-func _on_tempo_timer_timeout() -> void:
-	if not running:
+func move_bar():
+	if not running or CONTROLLER == null or beat_array.is_empty():
+		return
+	if SUBDIVISIONS_PER_BEAT <= 0:
 		return
 	
-	if index >= generated_step_count - 1:
-		index = 0
-		playback_looped.emit()
-	else:
-		index += 1
-	
-	play_current_step()
-
-
-func move_bar():	
-	if not running or tempo_timer.is_stopped() or beat_array.size() < 2:
+	var ticks_per_step : float = float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT)
+	var loop_ticks : float = ticks_per_step * float(beat_array.size())
+	if loop_ticks <= 0.0:
 		return
 	
-	var progress : float = 1.0 - tempo_timer.time_left / tempo_timer.wait_time
-	progress = clampf(progress, 0.0, 1.0)
+	var row_tick : float = fposmod(CONTROLLER.get_transport_ticks(), loop_ticks)
+	var step_position : float = row_tick / ticks_per_step
+	var current_step : int = mini(floori(step_position), beat_array.size() - 1)
+	var progress : float = step_position - floorf(step_position)
 	
-	var current_left : Vector2 = cell_left_in_bar_parent(beat_array[index])
+	var current_left : Vector2 = cell_left_in_bar_parent(beat_array[current_step])
 	var next_left : Vector2
 	
-	if index + 1 < beat_array.size():
-		next_left = cell_left_in_bar_parent(beat_array[index + 1])
+	if (current_step + 1) < beat_array.size():
+		next_left = cell_left_in_bar_parent(beat_array[current_step + 1])
+	elif beat_array.size() > 1:
+		var previous_left : Vector2 = cell_left_in_bar_parent(beat_array[current_step - 1])
+		next_left = current_left + (current_left - previous_left)
 	else:
-		var first_left := cell_left_in_bar_parent(beat_array[0])
-		var second_left := cell_left_in_bar_parent(beat_array[1])
-		next_left = current_left + (second_left - first_left)
+		next_left = current_left + Vector2(beat_array[current_step].size.x, 0.0)
 	
-	var playhead_left := current_left.lerp(next_left,progress)
-	var half_widht : float = 0.0
+	var playhead_left := current_left.lerp(next_left, progress)
+	var half_width : float = 0.0
 	
 	if bar.texture != null:
-		half_widht = bar.texture.get_width() * absf(bar.scale.x) / 2.0
+		half_width = bar.texture.get_width() * absf(bar.scale.x) / 2.0
 	
-	bar.position = playhead_left + Vector2(half_widht, 0.0)
+	bar.position = playhead_left + Vector2(half_width, 0.0)
+	
 
 
 func cell_left_in_bar_parent(cell: Control) -> Vector2:
@@ -330,7 +316,6 @@ func reset_to_master_settings(
 	row_volume = master_volume
 	
 	rebuild_grid()
-	update_timer()
 	update_row_volume()
 	
 	settings_popup_panel.set_values(
@@ -340,7 +325,7 @@ func reset_to_master_settings(
 	)
 
 
-func configure_grid(new_beats_per_bar : int, new_subdivisions : int, clear_notes : bool = true):
+func configure_grid(new_beats_per_bar : int, new_subdivisions : int, _clear_notes : bool = true):
 	if new_beats_per_bar < 1 or new_beats_per_bar > 12:
 		push_warning("Beats per bar must be between 1 and 12.")
 		return false
@@ -363,7 +348,6 @@ func configure_grid(new_beats_per_bar : int, new_subdivisions : int, clear_notes
 	
 	index = clampi(roundi(beat_position * float(new_subdivisions)), 0, maxi(beat_array.size() - 1, 0))
 	
-	update_timer()
 	running = was_running
 	
 	settings_popup_panel.set_values(
@@ -487,3 +471,31 @@ func _on_setting_popup_button_toggled(toggled_on: bool) -> void:
 
 func _on_sequencer_popup_panel_popup_hide() -> void:
 	setting_popup_button.set_pressed_no_signal(false)
+
+
+func on_shared_clock_tick(global_tick: int) -> void:
+	if not running or SUBDIVISIONS_PER_BEAT <= 0:
+		return
+	
+	var ticks_per_step := int(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
+	var loop_ticks := generated_step_count * ticks_per_step
+	if loop_ticks <= 0:
+		return
+	
+	var local_tick := posmod(global_tick, loop_ticks)
+	index = mini(int(float(local_tick) / float(ticks_per_step)), generated_step_count - 1)
+	
+	if local_tick == 0 and global_tick > 0:
+		playback_looped.emit()
+	
+	if local_tick % ticks_per_step == 0:
+		play_current_step()
+
+
+func set_transport_enabled(enabled : bool):
+	running = enabled
+	set_play_stop_button(enabled)
+	
+	if not enabled:
+		index = 0
+		bar.position = default_bar_pos
