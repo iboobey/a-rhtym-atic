@@ -505,15 +505,11 @@ func get_transport_ticks_at(now_usec : int):
 		return position_at_anchor
 	
 	var elapsed_usec : int = maxi(0, now_usec - transport_anchor_usec)
-	return position_at_anchor + float(elapsed_usec) * transport_bpm * TICKS_PER_BEAT * 60_000_000.0
+	return position_at_anchor + float(elapsed_usec) * transport_bpm * TICKS_PER_BEAT / 60_000_000.0
 
 
 func get_transport_ticks():
-	if not transport_running:
-		return position_at_anchor
-	
-	var elaped_usec := maxi(0, Time.get_ticks_usec() - transport_anchor_usec)
-	return position_at_anchor + float(elaped_usec) * transport_bpm * TICKS_PER_BEAT / 60_000_000.0
+	return get_transport_ticks_at(Time.get_ticks_usec())
 
 
 func start_transport(reset_to_zero : bool = true):
