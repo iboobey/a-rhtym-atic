@@ -81,8 +81,10 @@ func _ready() -> void:
 	
 	for sequencer in sequencer_transport_array:
 		sequencer.CONTROLLER = self
-		sequencer.popup_clicked.connect(_on_any_popup_clicked)
-		sequencer.playback_requested.connect(_on_sequencer_playback_requested)
+		if not sequencer.playback_requested.is_connected(_on_sequencer_playback_requested):
+			sequencer.playback_requested.connect(_on_sequencer_playback_requested)
+		if not sequencer.popup_clicked.is_connected(_on_any_popup_clicked):
+			sequencer.popup_clicked.connect(_on_any_popup_clicked)
 
 
 func ready_record():
@@ -122,7 +124,6 @@ func get_sequencers() -> Array[SequencerRow]:
 
 func _on_play_stop_button_toggled(toggled_on: bool) -> void:
 	if toggled_on:
-		teleport_sequencer_to_start()
 		start_all_sequencers()
 	else:
 		stop_all_sequencers()
@@ -508,7 +509,11 @@ func get_transport_ticks_at(now_usec : int):
 
 
 func get_transport_ticks():
-	return get_transport_ticks_at(Time.get_ticks_usec())
+	if not transport_running:
+		return position_at_anchor
+	
+	var elaped_usec := maxi(0, Time.get_ticks_usec() - transport_anchor_usec)
+	return position_at_anchor + float(elaped_usec) * transport_bpm * TICKS_PER_BEAT / 60_000_000.0
 
 
 func start_transport(reset_to_zero : bool = true):
