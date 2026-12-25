@@ -6,6 +6,7 @@ signal sound_selected(name : String, sound : AudioStream)
 @onready var sound_option_button: OptionButton = %SoundOptionButton
 @onready var preview_button: Button = %PreviewButton
 @onready var preview_player: AudioStreamPlayer = %PreviewPlayer
+@onready var preview_timer: Timer = %PreviewTimer
 
 
 const SOUNDS : Dictionary = {
@@ -45,6 +46,7 @@ const SOUNDS : Dictionary = {
 
 
 func _ready() -> void:
+	popup_window = false
 	for sound_name in SOUNDS:
 		sound_option_button.add_item(sound_name)
 
@@ -61,17 +63,26 @@ func selected_sound_name(sound : AudioStream):
 	return "Pick SOUND!"
 
 
-func _on_preview_button_pressed() -> void:
+func _on_sound_option_button_item_selected(index: int) -> void:
+	preview_player.stop()
+	var sound_name : String = sound_option_button.get_item_text(index)
+	sound_selected.emit(sound_name, SOUNDS[sound_name])
+
+
+func _on_preview_timer_timeout() -> void:
+	preview_player.stop()
+
+
+func _on_preview_button_button_up() -> void:
+	preview_timer.start()
+
+
+func _on_preview_button_button_down() -> void:
 	if sound_option_button.selected == -1:
 		return
 	
 	var sound_name : String = sound_option_button.get_item_text(sound_option_button.selected)
 	
+	preview_timer.stop()
 	preview_player.stream = SOUNDS[sound_name]
 	preview_player.play()
-
-
-func _on_sound_option_button_item_selected(index: int) -> void:
-	preview_player.stop()
-	var sound_name : String = sound_option_button.get_item_text(index)
-	sound_selected.emit(sound_name, SOUNDS[sound_name])

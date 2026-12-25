@@ -502,16 +502,8 @@ func print_info(information : String):
 
 
 func _on_any_popup_clicked() -> void:
-	if closing_popups:
-		return
-
-	closing_popups = true
-
 	for sequencer in get_sequencers():
-		if sequencer.settings_popup_panel.visible:
-			sequencer.settings_popup_panel.hide()
-
-	closing_popups = false
+		sequencer.close_popups()
 
 
 func get_transport_ticks_at(now_usec : int):

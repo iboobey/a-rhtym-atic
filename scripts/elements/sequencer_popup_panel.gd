@@ -13,6 +13,7 @@ var syncing_controls : bool = false
 
 
 func _ready() -> void:
+	popup_window = false
 	subdivisions_per_beat_button.item_selected.connect(_on_subdivisions_selected)
 	beats_per_bar_button.value_changed.connect(_on_beats_changed)
 	volume_slider.value_changed.connect(_on_volume_changed)

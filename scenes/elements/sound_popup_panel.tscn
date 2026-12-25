@@ -37,5 +37,11 @@ text = "PREVIEW"
 [node name="PreviewPlayer" type="AudioStreamPlayer" parent="." unique_id=1802009661]
 unique_name_in_owner = true
 
+[node name="PreviewTimer" type="Timer" parent="." unique_id=497177890]
+unique_name_in_owner = true
+wait_time = 0.35
+
 [connection signal="item_selected" from="MarginContainer/VBoxContainer/SoundOptionButton" to="." method="_on_sound_option_button_item_selected"]
-[connection signal="pressed" from="MarginContainer/VBoxContainer/PreviewButton" to="." method="_on_preview_button_pressed"]
+[connection signal="button_down" from="MarginContainer/VBoxContainer/PreviewButton" to="." method="_on_preview_button_button_down"]
+[connection signal="button_up" from="MarginContainer/VBoxContainer/PreviewButton" to="." method="_on_preview_button_button_up"]
+[connection signal="timeout" from="PreviewTimer" to="." method="_on_preview_timer_timeout"]

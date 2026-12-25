@@ -89,6 +89,7 @@ position = Vector2(67, 40.499996)
 texture = ExtResource("8_b0a7t")
 
 [connection signal="popup_hide" from="SequencerPopupPanel" to="." method="_on_sequencer_popup_panel_popup_hide"]
+[connection signal="popup_hide" from="SoundPopupPanel" to="." method="_on_sound_popup_panel_popup_hide"]
 [connection signal="sound_selected" from="SoundPopupPanel" to="." method="_on_sound_popup_panel_sound_selected"]
 [connection signal="toggled" from="SettingPopupButton" to="." method="_on_setting_popup_button_toggled"]
 [connection signal="toggled" from="SoundPopupButton" to="." method="_on_sound_popup_button_toggled"]

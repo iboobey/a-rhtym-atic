@@ -517,3 +517,13 @@ func _on_sound_popup_button_toggled(toggled_on: bool) -> void:
 		sound_popup_panel.popup()
 	else:
 		sound_popup_panel.hide()
+
+
+func close_popups():
+	settings_popup_panel.hide()
+	sound_popup_panel.hide()
+
+
+func _on_sound_popup_panel_popup_hide() -> void:
+	sound_popup_button.set_pressed_no_signal(false)
+	sound_popup_panel.preview_player.stop()
