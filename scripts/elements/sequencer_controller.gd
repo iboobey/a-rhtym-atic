@@ -6,6 +6,7 @@ class_name SequencerController
 @export_category("Buttons")
 @export var SEQUENCER_CONTAINER : Control
 @export var PLAY_STOP_BUTTON : Button
+@export var LOOPS_SPIN_BOX: SpinBox
 @export var CLEAR_BUTTON : Button
 @export var SUBDIVISIONS_PER_BEAT_BUTTON : OptionButton
 @export var BEATS_PER_BAR_BUTTON : SpinBox
@@ -45,6 +46,10 @@ var record_effect : AudioEffectRecord
 var record_bus_index : int = -1
 var record_effect_index : int = -1
 var completed_recording : AudioStreamWAV
+var recording_loop_ticks : int = 0
+var recording_end_tick : int = 0
+var recording_active : bool = false
+
 
 var scroll_tween : Tween
 var scroll_timer : Timer
@@ -411,31 +416,40 @@ func _on_start_recording_pressed() -> void:
 	if record_effect.is_recording_active():
 		return
 	
+	var loops : int = int(LOOPS_SPIN_BOX.value)
+	
+	recording_loop_ticks = get_longest_loop_ticks()
+	recording_end_tick = recording_loop_ticks * loops
+	print("record end in :", recording_end_tick)
 	
 	record_effect.set_recording_active(true)
-	print_info("Recording is active.")
+	recording_active = true
+	print_info("Recording %d loop(s)." % loops )
 	
 	start_all_sequencers()
 
 
 func _on_stop_recording_download_pressed() -> void:
-	if record_effect == null:
-		push_error("No AudioEffectRecord is available.")
-		return
-
 	if not record_effect.is_recording_active():
 		print_info("Recording is not active.")
 		push_warning("Recording is not active.")
 		return
 	
-	stop_all_sequencers()
-	
-	if is_instance_valid(PLAY_STOP_BUTTON):
-		PLAY_STOP_BUTTON.set_pressed_no_signal(false)
-	
+	finish_recording()
+
+
+func finish_recording():
+	recording_active = false
 	completed_recording = record_effect.get_recording()
 	record_effect.set_recording_active(false)
 	
+	stop_all_sequencers()
+	PLAY_STOP_BUTTON.set_pressed_no_signal(false)
+	
+	save_recording()
+
+
+func save_recording():
 	if completed_recording == null or completed_recording.data.is_empty():
 		push_error("The recording is empty.")
 		return
@@ -544,6 +558,10 @@ func advance_shared_clock(now_usec : int = -1):
 	var latest_due_tick := (floori(current_tick / CLOCK_QUANTUM_TICKS) * CLOCK_QUANTUM_TICKS)
 	
 	while next_dispatch_tick <= latest_due_tick:
+		if recording_active and next_dispatch_tick >= recording_end_tick:
+			finish_recording()
+			return
+		
 		for sequencer in sequencer_transport_array:
 			if sequencer.running:
 				sequencer.on_shared_clock_tick(next_dispatch_tick)
@@ -579,3 +597,15 @@ func stop_all_sequencers():
 	
 	for sequencer in get_sequencers():
 		sequencer.set_transport_enabled(false)
+
+
+func get_longest_loop_ticks():
+	var longest : int = 0
+	
+	for sequencer in get_sequencers():
+		var ticks_per_step : int = int(float(TICKS_PER_BEAT) / float(sequencer.SUBDIVISIONS_PER_BEAT))
+		var loop_ticks : int = sequencer.generated_step_count * ticks_per_step
+		
+		longest = maxi(loop_ticks, longest)
+	
+	return longest

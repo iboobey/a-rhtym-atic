@@ -4,14 +4,14 @@
 [ext_resource type="Texture2D" uid="uid://28xur578cib5" path="res://graphics/main_ui/Button_Hover.svg" id="1_vj4cc"]
 [ext_resource type="Texture2D" uid="uid://dmpjxkf2mlu7x" path="res://graphics/main_ui/Button_Normal.svg" id="2_fcam5"]
 [ext_resource type="Texture2D" uid="uid://c6rlprmh4coyj" path="res://graphics/main_ui/Button_Pressed.svg" id="3_lmk08"]
-[ext_resource type="Texture2D" uid="uid://bws16ryfhd80t" path="res://graphics/main_ui/spinbox/SpinBox_Down_Normal.png" id="4_ckq1q"]
-[ext_resource type="Texture2D" uid="uid://f3ol8ssa1f81" path="res://graphics/main_ui/spinbox/SpinBox_Main_Normal.png" id="4_d5o8h"]
-[ext_resource type="Texture2D" uid="uid://djxk7mirw0kqa" path="res://graphics/main_ui/spinbox/SpinBox_Down_isabled.png" id="5_ckq1q"]
+[ext_resource type="Texture2D" uid="uid://o552vwpyrr3r" path="res://graphics/main_ui/spinbox/SpinBox_Down_Normal.png" id="4_ckq1q"]
 [ext_resource type="Texture2D" uid="uid://v8fydaw8pe2s" path="res://graphics/main_ui/LineEdit.svg" id="5_jk114"]
-[ext_resource type="Texture2D" uid="uid://ctka1uv5y146b" path="res://graphics/main_ui/spinbox/SpinBox_Down_Hovered_Pressed.png" id="6_3p4eu"]
-[ext_resource type="Texture2D" uid="uid://bdyy2duokfhj4" path="res://graphics/main_ui/spinbox/SpinBox_Up_Normal.png" id="7_jk114"]
-[ext_resource type="Texture2D" uid="uid://4u42wvfcmvl4" path="res://graphics/main_ui/spinbox/SpinBox_Up_Disabled.svg" id="8_d5o8h"]
-[ext_resource type="Texture2D" uid="uid://b84hw77q71gj8" path="res://graphics/main_ui/spinbox/SpinBox_Up_Hovered_Pressed.png" id="9_mvkau"]
+[ext_resource type="Texture2D" uid="uid://djc1p04j8wcmw" path="res://graphics/main_ui/spinbox/SpinBox_Down_Hovered_Pressed.png" id="6_3p4eu"]
+[ext_resource type="Texture2D" uid="uid://bhqt8x8e6wdh3" path="res://graphics/main_ui/spinbox/SpinBox_Down_Disabled.png" id="7_fioon"]
+[ext_resource type="Texture2D" uid="uid://xhcwmv8v48dj" path="res://graphics/main_ui/spinbox/SpinBox_Up_Normal.png" id="7_jk114"]
+[ext_resource type="Texture2D" uid="uid://bkan3jx5qaajy" path="res://graphics/main_ui/spinbox/SpinBox_Up_Hovered_Pressed.png" id="9_mvkau"]
+[ext_resource type="Texture2D" uid="uid://cq48ec322hdoo" path="res://graphics/main_ui/spinbox/Left.png" id="9_ndqm6"]
+[ext_resource type="Texture2D" uid="uid://c6r8h5ayeh1ub" path="res://graphics/main_ui/spinbox/SpinBox_Up_Disabled.png" id="11_ngsh7"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fcam5"]
 texture = ExtResource("1_vj4cc")
@@ -43,15 +43,15 @@ texture_margin_right = 28.0
 texture_margin_bottom = 31.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rx551"]
-texture = ExtResource("5_jk114")
+texture = ExtResource("2_fcam5")
 texture_margin_left = 24.0
-texture_margin_top = 16.0
-texture_margin_right = 20.0
-texture_margin_bottom = 18.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 37.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3p4eu"]
-texture = ExtResource("4_d5o8h")
-region_rect = Rect2(0, 0, 126, 90)
+texture = ExtResource("9_ndqm6")
+region_rect = Rect2(0, 0, 126, 105)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qgq7y"]
 texture = ExtResource("5_jk114")
@@ -63,9 +63,10 @@ region_rect = Rect2(0, 0, 180, 90)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_vj4cc"]
 texture = ExtResource("4_ckq1q")
+region_rect = Rect2(0, 0, 54, 60)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ndqm6"]
-texture = ExtResource("5_ckq1q")
+texture = ExtResource("7_fioon")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lmk08"]
 texture = ExtResource("6_3p4eu")
@@ -74,14 +75,14 @@ texture = ExtResource("6_3p4eu")
 texture = ExtResource("6_3p4eu")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ngsh7"]
-texture = ExtResource("4_d5o8h")
-region_rect = Rect2(96, 0, 8, 90)
+texture = ExtResource("9_ndqm6")
+region_rect = Rect2(96, 0, 8, 105)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mvkau"]
 texture = ExtResource("7_jk114")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_jk114"]
-texture = ExtResource("8_d5o8h")
+texture = ExtResource("11_ngsh7")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fioon"]
 texture = ExtResource("9_mvkau")

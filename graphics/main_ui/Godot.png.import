@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6prxf4ytefme"
-path="res://.godot/imported/SpinBox_Main_Hovered_Pressed.png-65ee011916e693bf905de9c83e1b9762.ctex"
+uid="uid://rs2mw6n1xch3"
+path="res://.godot/imported/Godot.png-e6114610e7a2e0050a45b3fe06a105d5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://graphics/main_ui/spinbox/SpinBox_Main_Hovered_Pressed.png"
-dest_files=["res://.godot/imported/SpinBox_Main_Hovered_Pressed.png-65ee011916e693bf905de9c83e1b9762.ctex"]
+source_file="res://graphics/main_ui/Godot.png"
+dest_files=["res://.godot/imported/Godot.png-e6114610e7a2e0050a45b3fe06a105d5.ctex"]
 
 [params]
 
@@ -26,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

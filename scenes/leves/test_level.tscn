@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://66r3824xxlg3"]
 
+[ext_resource type="Texture2D" uid="uid://rs2mw6n1xch3" path="res://graphics/main_ui/Godot.png" id="1_htqsk"]
 [ext_resource type="Script" uid="uid://dlc3i5q3jkbwa" path="res://scripts/elements/sequencer_controller.gd" id="1_jgodg"]
 [ext_resource type="PackedScene" uid="uid://cuo2622vx62e" path="res://scenes/elements/sequencer_row.tscn" id="2_beyef"]
 [ext_resource type="AudioStream" uid="uid://cldh5r1tguvj6" path="res://music/bassdrum01.ogg" id="3_jgodg"]
@@ -7,7 +8,6 @@
 [ext_resource type="Script" uid="uid://cpsebwqm2ermh" path="res://scripts/elements/info_text.gd" id="6_ekil5"]
 [ext_resource type="Texture2D" uid="uid://coytm2xn03spq" path="res://graphics/main_ui/icons/StartRecord.svg" id="6_htqsk"]
 [ext_resource type="Texture2D" uid="uid://b5fj8tjwvnpuf" path="res://graphics/main_ui/icons/StopRecord.svg" id="7_38s32"]
-[ext_resource type="Texture2D" uid="uid://dy4sjwsv4gjdb" path="res://graphics/main_ui/Godot.svg" id="7_xnglh"]
 [ext_resource type="Texture2D" uid="uid://cqipvtaacknmi" path="res://graphics/main_ui/icons/Clear.svg" id="8_y0uid"]
 [ext_resource type="Texture2D" uid="uid://df1hx6kmau6wt" path="res://graphics/main_ui/icons/Add.svg" id="9_1qegw"]
 [ext_resource type="Texture2D" uid="uid://lwd8xyh852iv" path="res://graphics/main_ui/icons/Remove.svg" id="10_wbblm"]
@@ -20,8 +20,12 @@
 
 [node name="Godot" type="Sprite2D" parent="GUI" unique_id=460682717]
 position = Vector2(640, 360)
+scale = Vector2(0.99302864, 0.94391245)
+
+[node name="Godot2" type="Sprite2D" parent="GUI" unique_id=1901910131]
+position = Vector2(640, 360)
 scale = Vector2(0.25, 0.25)
-texture = ExtResource("7_xnglh")
+texture = ExtResource("1_htqsk")
 
 [node name="SequencerMargin" type="MarginContainer" parent="." unique_id=1846784509]
 offset_left = 157.0
@@ -73,7 +77,7 @@ BEAT = ExtResource("3_jgodg")
 SUBDIVISIONS_PER_BEAT = 2
 PRESSED_BEAT_COLOR = Color(1, 0.11804104, 0.8428738, 1)
 
-[node name="SequencerController" type="Control" parent="." unique_id=2020427269 node_paths=PackedStringArray("SEQUENCER_CONTAINER", "PLAY_STOP_BUTTON", "CLEAR_BUTTON", "SUBDIVISIONS_PER_BEAT_BUTTON", "BEATS_PER_BAR_BUTTON", "BPM_BUTTON", "VOLUME_SLIDER", "ADD_CHUNK_BUTTON", "REMOVE_CHUNK_BUTTON", "NAVIGATE_CHUNK_LEFT", "NAVIGATE_CHUNK_RIGTH", "START_RECORDING", "STOP_RECORDING_DOWNLOAD", "DOWNLOAD_RECORDING", "INFO_TEXT")]
+[node name="SequencerController" type="Control" parent="." unique_id=2020427269 node_paths=PackedStringArray("SEQUENCER_CONTAINER", "PLAY_STOP_BUTTON", "LOOPS_SPIN_BOX", "CLEAR_BUTTON", "SUBDIVISIONS_PER_BEAT_BUTTON", "BEATS_PER_BAR_BUTTON", "BPM_BUTTON", "VOLUME_SLIDER", "ADD_CHUNK_BUTTON", "REMOVE_CHUNK_BUTTON", "NAVIGATE_CHUNK_LEFT", "NAVIGATE_CHUNK_RIGTH", "START_RECORDING", "STOP_RECORDING_DOWNLOAD", "DOWNLOAD_RECORDING", "INFO_TEXT")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
@@ -81,6 +85,7 @@ offset_bottom = 40.0
 script = ExtResource("1_jgodg")
 SEQUENCER_CONTAINER = NodePath("../SequencerMargin/SequencerVBox")
 PLAY_STOP_BUTTON = NodePath("../MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/PlayStopButton")
+LOOPS_SPIN_BOX = NodePath("../MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/LoopsSpinBox")
 CLEAR_BUTTON = NodePath("../MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/ClearButton")
 SUBDIVISIONS_PER_BEAT_BUTTON = NodePath("../MassActionButtons/UIMargin/ButtonsHBox/SequencerSettingsButtons/SubdivisionsPerBeatButton")
 BEATS_PER_BAR_BUTTON = NodePath("../MassActionButtons/UIMargin/ButtonsHBox/SequencerSettingsButtons/VBoxContainer/BeatsPerBarButton")
@@ -112,7 +117,7 @@ theme_override_constants/margin_bottom = 24
 [node name="ButtonsHBox" type="HBoxContainer" parent="MassActionButtons/UIMargin" unique_id=548307730]
 layout_mode = 2
 theme = ExtResource("6_51eje")
-theme_override_constants/separation = 80
+theme_override_constants/separation = 30
 
 [node name="PlayStopSaveButtons" type="HBoxContainer" parent="MassActionButtons/UIMargin/ButtonsHBox" unique_id=1992584495]
 layout_mode = 2
@@ -150,6 +155,18 @@ size_flags_horizontal = 4
 theme = ExtResource("6_51eje")
 icon = ExtResource("7_38s32")
 icon_alignment = 1
+
+[node name="LoopsSpinBox" type="SpinBox" parent="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons" unique_id=1384832064]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+theme = ExtResource("6_51eje")
+min_value = 1.0
+max_value = 64.0
+value = 1.0
+alignment = 1
+editable = false
+suffix = "Loops"
 
 [node name="ClearButton" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons" unique_id=752648732]
 unique_name_in_owner = true
@@ -297,9 +314,9 @@ scale = Vector2(0.5, 0.5)
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 48.0
-offset_top = 24.0
+offset_top = 16.0
 offset_right = 1232.0
-offset_bottom = 104.0
+offset_bottom = 118.0
 size_flags_vertical = 1
 theme = ExtResource("6_51eje")
 text = "Info Text Will Be Displayed"

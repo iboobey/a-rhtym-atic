@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dy4sjwsv4gjdb"
-path="res://.godot/imported/Godot.svg-2b236a23d4fc13dd8ea2c34494abe9b6.ctex"
+uid="uid://c6r8h5ayeh1ub"
+path="res://.godot/imported/SpinBox_Up_Disabled.png-3212d5ed4bcaf96f825adac7486cdfa9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://graphics/main_ui/Godot.svg"
-dest_files=["res://.godot/imported/Godot.svg-2b236a23d4fc13dd8ea2c34494abe9b6.ctex"]
+source_file="res://graphics/main_ui/spinbox/SpinBox_Up_Disabled.png"
+dest_files=["res://.godot/imported/SpinBox_Up_Disabled.png-3212d5ed4bcaf96f825adac7486cdfa9.ctex"]
 
 [params]
 
@@ -26,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
@@ -39,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=4.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
