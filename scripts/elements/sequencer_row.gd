@@ -466,7 +466,7 @@ func smoothly_reveal_step(step_index : int):
 func _on_setting_popup_button_toggled(toggled_on: bool) -> void:
 	popup_clicked.emit()
 	if toggled_on:
-		setting_popup_button.button_pressed = true
+		setting_popup_button.set_pressed_no_signal(true)
 		settings_popup_panel.popup()
 	else:
 		settings_popup_panel.hide()
@@ -504,11 +504,16 @@ func set_transport_enabled(enabled : bool):
 		bar.position = default_bar_pos
 
 
-func _on_sound_popup_button_pressed() -> void:
-	sound_popup_panel.popup()
-
-
-func _on_sound_popup_panel_sound_selected(name: String, sound: AudioStream) -> void:
-	sound_popup_button.set_scrolling_text(name)
+func _on_sound_popup_panel_sound_selected(sound_name: String, sound: AudioStream) -> void:
+	sound_popup_button.set_scrolling_text(sound_name)
 	BEAT = sound
 	beat_player.stream = sound
+
+
+func _on_sound_popup_button_toggled(toggled_on: bool) -> void:
+	popup_clicked.emit()
+	if toggled_on:
+		sound_popup_button.set_pressed_no_signal(true)
+		sound_popup_panel.popup()
+	else:
+		sound_popup_panel.hide()
