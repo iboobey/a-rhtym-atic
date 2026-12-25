@@ -3,10 +3,12 @@
 [ext_resource type="Script" uid="uid://dnsrwp2tgcdpy" path="res://scripts/elements/sequencer_row.gd" id="1_c3e32"]
 [ext_resource type="PackedScene" uid="uid://dsguo7f7510c1" path="res://scenes/elements/sequencer_popup_panel.tscn" id="2_1fgtq"]
 [ext_resource type="Theme" uid="uid://bk35nwrorbexp" path="res://resources/themes/sequencer.tres" id="2_s7juw"]
+[ext_resource type="PackedScene" uid="uid://dkwk27kpwlvcf" path="res://scenes/elements/sound_popup_panel.tscn" id="3_1vho2"]
 [ext_resource type="Texture2D" uid="uid://cajwji1ojt5kc" path="res://graphics/icon.svg" id="3_4fdx5"]
 [ext_resource type="Script" uid="uid://b6y0g2d5s0tm0" path="res://scripts/elements/play_stop_button.gd" id="3_ir5l7"]
 [ext_resource type="Texture2D" uid="uid://llc43ns1jqds" path="res://graphics/sequencer/play_stop_button_circle.svg" id="3_tqt8m"]
 [ext_resource type="Theme" uid="uid://d1f8xvlhd0c0s" path="res://resources/themes/buttons.tres" id="4_d88d7"]
+[ext_resource type="Script" uid="uid://do6bhy2thwvft" path="res://scripts/elements/scrolling_button.gd" id="9_b0a7t"]
 
 [node name="SequencerRow" type="Control" unique_id=939393395]
 layout_mode = 3
@@ -14,6 +16,10 @@ anchors_preset = 0
 script = ExtResource("1_c3e32")
 
 [node name="SequencerPopupPanel" parent="." unique_id=37725599 instance=ExtResource("2_1fgtq")]
+unique_name_in_owner = true
+visible = false
+
+[node name="SoundPopupPanel" parent="." unique_id=962167926 instance=ExtResource("3_1vho2")]
 unique_name_in_owner = true
 visible = false
 
@@ -70,18 +76,22 @@ position = Vector2(67, 40.499996)
 scale = Vector2(0.0625, 0.61718744)
 texture = ExtResource("3_4fdx5")
 
-[node name="Label" type="Label" parent="." unique_id=2049494359]
+[node name="SoundPopupButton" type="Button" parent="." unique_id=944991460]
+unique_name_in_owner = true
 layout_mode = 0
-offset_left = -124.0
-offset_top = 10.0
-offset_right = -12.0
-offset_bottom = 65.0
+offset_left = -123.000015
+offset_top = 5.000001
+offset_right = -3.0000153
+offset_bottom = 91.0
+scale = Vector2(0.9, 0.9)
 theme = ExtResource("4_d88d7")
 theme_override_font_sizes/font_size = 16
-text = "DRUMS"
+script = ExtResource("9_b0a7t")
 
 [connection signal="popup_hide" from="SequencerPopupPanel" to="." method="_on_sequencer_popup_panel_popup_hide"]
+[connection signal="sound_selected" from="SoundPopupPanel" to="." method="_on_sound_popup_panel_sound_selected"]
 [connection signal="toggled" from="SettingPopupButton" to="." method="_on_setting_popup_button_toggled"]
 [connection signal="pressed" from="PlayStopButton" to="PlayStopButton" method="_on_pressed"]
 [connection signal="toggled" from="PlayStopButton" to="." method="_on_run_toggled"]
 [connection signal="timeout" from="TempoTimer" to="." method="_on_tempo_timer_timeout"]
+[connection signal="pressed" from="SoundPopupButton" to="." method="_on_sound_popup_button_pressed"]

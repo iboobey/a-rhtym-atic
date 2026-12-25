@@ -43,6 +43,8 @@ const SCROLL_TWEEN_DURATION : float = 0.16
 @onready var settings_popup_panel: SequencerPopupPanel = %SequencerPopupPanel
 @onready var beat_scroll: ScrollContainer = %BeatScroll
 @onready var setting_popup_button: Button = %SettingPopupButton
+@onready var sound_popup_panel: SoundPopupPanel = %SoundPopupPanel
+@onready var sound_popup_button: ScrollingButton = %SoundPopupButton
 
 
 
@@ -78,6 +80,8 @@ func _ready() -> void:
 	
 	GRID_LENGHT /= beat_h_box.scale.x
 	apply_grid_width()
+	
+	sound_popup_button.set_scrolling_text(sound_popup_panel.selected_sound_name(BEAT))
 	
 	default_bar_pos = bar.position
 	beat_player.stream = BEAT
@@ -257,7 +261,6 @@ func move_bar():
 		half_width = bar.texture.get_width() * absf(bar.scale.x) / 2.0
 	
 	bar.position = playhead_left + Vector2(half_width, 0.0)
-	
 
 
 func cell_left_in_bar_parent(cell: Control) -> Vector2:
@@ -499,3 +502,13 @@ func set_transport_enabled(enabled : bool):
 	if not enabled:
 		index = 0
 		bar.position = default_bar_pos
+
+
+func _on_sound_popup_button_pressed() -> void:
+	sound_popup_panel.popup()
+
+
+func _on_sound_popup_panel_sound_selected(name: String, sound: AudioStream) -> void:
+	sound_popup_button.set_scrolling_text(name)
+	BEAT = sound
+	beat_player.stream = sound

@@ -165,8 +165,7 @@ min_value = 1.0
 max_value = 64.0
 value = 1.0
 alignment = 1
-editable = false
-suffix = "Loops"
+suffix = "LOOP"
 
 [node name="ClearButton" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons" unique_id=752648732]
 unique_name_in_owner = true
@@ -198,7 +197,7 @@ min_value = 1.0
 max_value = 12.0
 value = 4.0
 alignment = 1
-suffix = "Beat"
+suffix = "BEAT"
 
 [node name="BPM" type="SpinBox" parent="MassActionButtons/UIMargin/ButtonsHBox/SequencerSettingsButtons/VBoxContainer" unique_id=1037292448]
 unique_name_in_owner = true

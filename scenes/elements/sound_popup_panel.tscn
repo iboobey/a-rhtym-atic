@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://dkwk27kpwlvcf"]
+
+[ext_resource type="Theme" uid="uid://d1f8xvlhd0c0s" path="res://resources/themes/buttons.tres" id="1_l1f2j"]
+[ext_resource type="Script" uid="uid://cwoydmw6ackft" path="res://scripts/elements/sound_popup_panel.gd" id="2_l1f2j"]
+
+[node name="SoundPopupPanel" type="PopupPanel" unique_id=37725599]
+oversampling_override = 1.0
+initial_position = 1
+size = Vector2i(360, 250)
+visible = true
+theme = ExtResource("1_l1f2j")
+script = ExtResource("2_l1f2j")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=91240333]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 340.0
+offset_bottom = 232.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=663341707]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SoundOptionButton" type="OptionButton" parent="MarginContainer/VBoxContainer" unique_id=1009669294]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PreviewButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1506273248]
+unique_name_in_owner = true
+layout_mode = 2
+text = "PREVIEW"
+
+[node name="PreviewPlayer" type="AudioStreamPlayer" parent="." unique_id=1802009661]
+unique_name_in_owner = true
+
+[connection signal="item_selected" from="MarginContainer/VBoxContainer/SoundOptionButton" to="." method="_on_sound_option_button_item_selected"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer/PreviewButton" to="." method="_on_preview_button_pressed"]
