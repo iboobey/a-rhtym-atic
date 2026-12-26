@@ -86,10 +86,9 @@ func _ready() -> void:
 	
 	for sequencer in sequencer_transport_array:
 		sequencer.CONTROLLER = self
-		if not sequencer.playback_requested.is_connected(_on_sequencer_playback_requested):
-			sequencer.playback_requested.connect(_on_sequencer_playback_requested)
-		if not sequencer.popup_clicked.is_connected(_on_any_popup_clicked):
-			sequencer.popup_clicked.connect(_on_any_popup_clicked)
+		sequencer.playback_looped.connect(teleport_sequencer_to_start)
+		sequencer.playback_requested.connect(_on_sequencer_playback_requested)
+		sequencer.popup_clicked.connect(_on_any_popup_clicked)
 
 
 func ready_record():
@@ -322,76 +321,25 @@ func stop_scroll():
 
 
 func auto_scroll_playheads():
-	var sequencers : Array[SequencerRow] = get_sequencers()
-	var scroll_amount : float = 0.0
-	var reference_sequencer : SequencerRow = null
+	var largest_scroll : int = 0
 	
-	for sequencer in sequencers:
-		if not sequencer.running:
-			continue
-		if sequencer.index < 0 or sequencer.index >= sequencer.beat_array.size():
-			continue
-		if not is_instance_valid(sequencer.beat_scroll):
-			continue
-		
-		var cell : Control = sequencer.beat_array[sequencer.index] as Control
-		var viewport_rect : Rect2 = sequencer.beat_scroll.get_global_rect()
-		var cell_rect : Rect2 = cell.get_global_rect()
-		var right_limit : float = viewport_rect.end.x - PLAYHEAD_SCROLL_MARGIN
-		var needed_scroll : float = cell_rect.end.x - right_limit
-		
-		if needed_scroll > scroll_amount:
-			scroll_amount = needed_scroll
-			reference_sequencer = sequencer
+	for sequencer in get_sequencers():
+		if sequencer.running:
+			var right_limit : float  = sequencer.beat_scroll.get_global_rect().end.x - PLAYHEAD_SCROLL_MARGIN
+			var needed_scroll : int = roundi(sequencer.bar.global_position.x - right_limit)
+			
+			if needed_scroll > 0:
+				scroll_sequencer(sequencer, needed_scroll)
 	
-	if scroll_amount <= 0.5 or reference_sequencer == null:
-		return
-	
-	if reference_sequencer.BEATS_PER_BAR <= 0:
-		return
-	
-	var beat_width : float = (reference_sequencer.GRID_LENGHT / float(reference_sequencer.BEATS_PER_BAR))
-	var bpm : float = float(BPM_BUTTON.value)
-	var scroll_speed : float = beat_width * bpm / 60
-	
-	if scroll_speed <= 0.0:
-		return
-	
-	var tween_duration : float = scroll_amount / scroll_speed
-	
-	scroll_tween = create_tween()
-	scroll_tween.set_parallel(true)
-	scroll_tween.set_trans(Tween.TRANS_LINEAR)
-	
-	var has_movement : bool = false
-	
-	for sequencer in sequencers:
-		if not is_instance_valid(sequencer.beat_scroll):
-			continue
-		
-		var beat_scroll : ScrollContainer = sequencer.beat_scroll
-		var scrollbar : HScrollBar = beat_scroll.get_h_scroll_bar()
-		var max_scroll : float = maxf(scrollbar.min_value, scrollbar.max_value - scrollbar.page)
-		var target_scroll : float = clampf(float(beat_scroll.scroll_horizontal) +  scroll_amount, scrollbar.min_value, max_scroll)
-		
-		
-		if is_equal_approx(target_scroll, float(beat_scroll.scroll_horizontal)):
-			continue
-		
-		has_movement = true
-		scroll_tween.tween_property(
-			beat_scroll,
-			"scroll_horizontal",
-			target_scroll,
-			tween_duration
-		)
-	
-	if not has_movement:
-		scroll_tween.kill()
-		scroll_tween = null
-		return
-	
-	scroll_tween.finished.connect(_on_scroll_tween_finished)
+	for sequencer in get_sequencers():
+		if not sequencer.running and largest_scroll > 0:
+			scroll_sequencer(sequencer, largest_scroll)
+
+
+func scroll_sequencer(sequencer : SequencerRow, scroll_amount : int):
+	var old_scroll : int = sequencer.beat_scroll.scroll_horizontal
+	sequencer.beat_scroll.scroll_horizontal += scroll_amount
+	sequencer.bar.global_position.x -= sequencer.beat_scroll.scroll_horizontal - old_scroll
 
 
 func _on_navigate_chunk_left_button_down() -> void:
@@ -539,6 +487,7 @@ func start_transport(reset_to_zero : bool = true):
 	if reset_to_zero:
 		position_at_anchor = 0.0
 		next_dispatch_tick = 0
+		teleport_sequencer_to_start()
 	elif not transport_running:
 		next_dispatch_tick = (floori(position_at_anchor / CLOCK_QUANTUM_TICKS) + 1) * CLOCK_QUANTUM_TICKS
 	
