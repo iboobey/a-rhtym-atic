@@ -85,7 +85,8 @@ unique_name_in_owner = true
 
 [node name="Bar" type="Sprite2D" parent="." unique_id=1903422207]
 modulate = Color(1, 0, 0, 1)
-position = Vector2(67, 40.499996)
+position = Vector2(67, 40.5)
+scale = Vector2(1, 1.1772151)
 texture = ExtResource("8_b0a7t")
 
 [connection signal="popup_hide" from="SequencerPopupPanel" to="." method="_on_sequencer_popup_panel_popup_hide"]

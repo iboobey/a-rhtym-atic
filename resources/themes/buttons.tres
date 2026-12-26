@@ -51,6 +51,7 @@ texture_margin_bottom = 37.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3p4eu"]
 texture = ExtResource("9_ndqm6")
+texture_margin_left = 16.0
 region_rect = Rect2(0, 0, 126, 105)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qgq7y"]

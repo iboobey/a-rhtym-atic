@@ -129,8 +129,10 @@ func get_sequencers() -> Array[SequencerRow]:
 
 func _on_play_stop_button_toggled(toggled_on: bool) -> void:
 	if toggled_on:
+		PLAY_STOP_BUTTON.text = "STOP"
 		start_all_sequencers()
 	else:
+		PLAY_STOP_BUTTON.text = "PLAY"
 		stop_all_sequencers()
 
 
@@ -423,7 +425,8 @@ func _on_start_recording_pressed() -> void:
 	print("record end in :", recording_end_tick)
 	
 	record_effect.set_recording_active(true)
-	recording_active = true
+	set_recording_state(true)
+	PLAY_STOP_BUTTON.set_pressed_no_signal(true)
 	print_info("Recording %d loop(s)." % loops )
 	
 	start_all_sequencers()
@@ -438,8 +441,22 @@ func _on_stop_recording_download_pressed() -> void:
 	finish_recording()
 
 
+func set_recording_state(is_recording : bool):
+	recording_active = is_recording
+	LOOPS_SPIN_BOX.editable = not(is_recording)
+	
+	for sequencer in get_sequencers():
+		sequencer.lock_popups(is_recording)
+
+
+func cancel_recording():
+	set_recording_state(false)
+	record_effect.set_recording_active(false)
+	print_info("Recording cancelled.")
+
+
 func finish_recording():
-	recording_active = false
+	set_recording_state(false)
 	completed_recording = record_effect.get_recording()
 	record_effect.set_recording_active(false)
 	
@@ -531,6 +548,9 @@ func start_transport(reset_to_zero : bool = true):
 
 
 func stop_transport(reset_to_zero : bool = true):
+	if recording_active:
+		cancel_recording()
+	
 	if transport_running:
 		position_at_anchor = get_transport_ticks()
 	

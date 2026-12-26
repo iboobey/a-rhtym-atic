@@ -50,6 +50,7 @@ const SCROLL_TWEEN_DURATION : float = 0.16
 
 
 var generated_step_count : int = 0
+var chunk_count : int = SequencerRules.INITIAL_CHUNK_COUNT
 
 var row_volume : float = 1.0
 
@@ -101,7 +102,7 @@ func rebuild_grid():
 	generated_step_count = 0
 	index = 0
 	
-	for chunk in range(SequencerRules.INITIAL_CHUNK_COUNT):
+	for chunk in range(chunk_count):
 		append_step_chunk()
 	
 	beat_scroll.scroll_horizontal = 0
@@ -341,6 +342,9 @@ func configure_grid(new_beats_per_bar : int, new_subdivisions : int, _clear_note
 		push_warning("This grid exceeds the maximum number of steps.")
 		return false
 	
+	if new_beats_per_bar == BEATS_PER_BAR and new_subdivisions == SUBDIVISIONS_PER_BEAT:
+		return true
+	
 	var was_running : bool = running
 	var old_subdivisions := SUBDIVISIONS_PER_BEAT
 	var beat_position : float = float(index) / float(old_subdivisions) if old_subdivisions > 0 else 0.0
@@ -363,16 +367,17 @@ func configure_grid(new_beats_per_bar : int, new_subdivisions : int, _clear_note
 
 
 func clear_pattern():
-	if running:
-		stop_playback()
+	for cell in beat_array:
+		cell.button_pressed = false
+	
 	note_ticks.clear()
-	rebuild_grid()
 
 
 func add_step_chunk():
 	if running:
 		return false
 	
+	chunk_count += 1
 	append_step_chunk()
 	return true
 
@@ -417,6 +422,7 @@ func remove_last_step_chunk():
 		cell.queue_free()
 	
 	generated_step_count -= steps_per_chunk
+	chunk_count -= 1
 	
 	return true
 
@@ -517,6 +523,14 @@ func _on_sound_popup_button_toggled(toggled_on: bool) -> void:
 		sound_popup_panel.popup()
 	else:
 		sound_popup_panel.hide()
+
+
+func lock_popups(locked : bool):
+	if locked:
+		close_popups()
+	
+	setting_popup_button.disabled = locked
+	sound_popup_button.disabled = locked
 
 
 func close_popups():
