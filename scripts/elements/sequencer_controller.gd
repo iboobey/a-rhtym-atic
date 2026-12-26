@@ -31,7 +31,6 @@ const TEMP_RECORDING_PATH : String = "user://a-rhytm-atic-recording.wav"
 const TICKS_PER_BEAT : int = 48
 const CLOCK_QUANTUM_TICKS : int = 2
 
-
 var transport_running : bool = false
 var transport_bpm : float = 120.0
 var transport_anchor_usec : int = 0
@@ -374,7 +373,7 @@ func _on_start_recording_pressed() -> void:
 	
 	record_effect.set_recording_active(true)
 	set_recording_state(true)
-	PLAY_STOP_BUTTON.set_pressed_no_signal(true)
+	set_play_stop_button(true)
 	print_info("Recording %d loop(s)." % loops )
 	
 	start_all_sequencers()
@@ -409,7 +408,7 @@ func finish_recording():
 	record_effect.set_recording_active(false)
 	
 	stop_all_sequencers()
-	PLAY_STOP_BUTTON.set_pressed_no_signal(false)
+	set_play_stop_button(false)
 	
 	save_recording()
 
@@ -527,6 +526,7 @@ func advance_shared_clock(now_usec : int = -1):
 			if sequencer.running:
 				sequencer.on_shared_clock_tick(next_dispatch_tick)
 				
+		
 		next_dispatch_tick += CLOCK_QUANTUM_TICKS
 
 
@@ -543,7 +543,7 @@ func _on_sequencer_playback_requested(sequencer : SequencerRow, enabled : bool):
 			return
 	
 	stop_transport(true)
-	PLAY_STOP_BUTTON.set_pressed_no_signal(false)
+	set_play_stop_button(false)
 
 
 func start_all_sequencers():
@@ -570,3 +570,8 @@ func get_longest_loop_ticks():
 		longest = maxi(loop_ticks, longest)
 	
 	return longest
+
+
+func set_play_stop_button(is_playing : bool):
+	PLAY_STOP_BUTTON.set_pressed_no_signal(is_playing)
+	PLAY_STOP_BUTTON.text = "STOP" if is_playing else "PLAY"

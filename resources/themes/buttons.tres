@@ -13,6 +13,14 @@
 [ext_resource type="Texture2D" uid="uid://cq48ec322hdoo" path="res://graphics/main_ui/spinbox/Left.png" id="9_ndqm6"]
 [ext_resource type="Texture2D" uid="uid://c6r8h5ayeh1ub" path="res://graphics/main_ui/spinbox/SpinBox_Up_Disabled.png" id="11_ngsh7"]
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_38s32"]
+texture = ExtResource("2_fcam5")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 28.0
+texture_margin_bottom = 41.0
+modulate_color = Color(1, 0.36862746, 0.35686275, 0.5019608)
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fcam5"]
 texture = ExtResource("1_vj4cc")
 texture_margin_left = 24.0
@@ -54,6 +62,12 @@ texture = ExtResource("9_ndqm6")
 texture_margin_left = 16.0
 region_rect = Rect2(0, 0, 126, 105)
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_jk114"]
+texture = ExtResource("9_ndqm6")
+texture_margin_left = 16.0
+region_rect = Rect2(0, 0, 126, 105)
+modulate_color = Color(1, 0.36862746, 0.35686275, 0.5019608)
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qgq7y"]
 texture = ExtResource("5_jk114")
 texture_margin_left = 24.0
@@ -68,6 +82,7 @@ region_rect = Rect2(0, 0, 54, 60)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ndqm6"]
 texture = ExtResource("7_fioon")
+modulate_color = Color(1, 1, 1, 0.3137255)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lmk08"]
 texture = ExtResource("6_3p4eu")
@@ -82,8 +97,9 @@ region_rect = Rect2(96, 0, 8, 105)
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mvkau"]
 texture = ExtResource("7_jk114")
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_jk114"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_tcoov"]
 texture = ExtResource("11_ngsh7")
+modulate_color = Color(1, 1, 1, 0.3137255)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fioon"]
 texture = ExtResource("9_mvkau")
@@ -94,6 +110,7 @@ texture = ExtResource("9_mvkau")
 [resource]
 Button/font_sizes/font_size = 20
 Button/fonts/font = ExtResource("1_3p4eu")
+Button/styles/disabled = SubResource("StyleBoxTexture_38s32")
 Button/styles/focus = SubResource("StyleBoxTexture_fcam5")
 Button/styles/hover = SubResource("StyleBoxTexture_mn4bo")
 Button/styles/normal = SubResource("StyleBoxTexture_48rv6")
@@ -104,6 +121,7 @@ Label/fonts/font = ExtResource("1_3p4eu")
 Label/styles/normal = SubResource("StyleBoxTexture_rx551")
 LineEdit/fonts/font = ExtResource("1_3p4eu")
 LineEdit/styles/normal = SubResource("StyleBoxTexture_3p4eu")
+LineEdit/styles/read_only = SubResource("StyleBoxTexture_jk114")
 PopupPanel/styles/panel = SubResource("StyleBoxTexture_qgq7y")
 SpinBox/styles/down_background = SubResource("StyleBoxTexture_vj4cc")
 SpinBox/styles/down_background_disabled = SubResource("StyleBoxTexture_ndqm6")
@@ -111,7 +129,7 @@ SpinBox/styles/down_background_hovered = SubResource("StyleBoxTexture_lmk08")
 SpinBox/styles/down_background_pressed = SubResource("StyleBoxTexture_nyaxn")
 SpinBox/styles/field_and_buttons_separator = SubResource("StyleBoxTexture_ngsh7")
 SpinBox/styles/up_background = SubResource("StyleBoxTexture_mvkau")
-SpinBox/styles/up_background_disabled = SubResource("StyleBoxTexture_jk114")
+SpinBox/styles/up_background_disabled = SubResource("StyleBoxTexture_tcoov")
 SpinBox/styles/up_background_hovered = SubResource("StyleBoxTexture_fioon")
 SpinBox/styles/up_background_pressed = SubResource("StyleBoxTexture_y4yii")
 VBoxContainer/constants/separation = 12

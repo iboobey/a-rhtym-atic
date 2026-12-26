@@ -229,7 +229,7 @@ func play_current_step():
 
 
 func move_bar():
-	if not running or CONTROLLER == null or beat_array.is_empty():
+	if CONTROLLER == null or beat_array.is_empty():
 		return
 	if SUBDIVISIONS_PER_BEAT <= 0:
 		return
@@ -239,7 +239,10 @@ func move_bar():
 	if loop_ticks <= 0.0:
 		return
 	
-	var row_tick : float = fposmod(CONTROLLER.get_transport_ticks(), loop_ticks)
+	var row_tick : float = 0.0 
+	if running:
+		row_tick = fposmod(CONTROLLER.get_transport_ticks(), loop_ticks)
+	
 	var step_position : float = row_tick / ticks_per_step
 	var current_step : int = mini(floori(step_position), beat_array.size() - 1)
 	var progress : float = step_position - floorf(step_position)
@@ -262,6 +265,9 @@ func move_bar():
 		half_width = bar.texture.get_width() * absf(bar.scale.x) / 2.0
 	
 	bar.position = playhead_left + Vector2(half_width, 0.0)
+	
+	var view : Rect2 = beat_scroll.get_global_rect()
+	bar.visible = bar.global_position.x >= view.position.x and bar.global_position.x <= view.end.x
 
 
 func cell_left_in_bar_parent(cell: Control) -> Vector2:
@@ -504,6 +510,8 @@ func on_shared_clock_tick(global_tick: int) -> void:
 func set_transport_enabled(enabled : bool):
 	running = enabled
 	set_play_stop_button(enabled)
+	
+	beat_player.stop()
 	
 	if not enabled:
 		index = 0
