@@ -9,7 +9,7 @@ const TOTAL_GAP_WIDHT_PER_CHUNK : float = 32.0
 const TICKS_PER_BEAT : int = 48
 const SEQUENCER_THEME = preload("uid://bk35nwrorbexp")
 const SCROLL_TWEEN_DURATION : float = 0.16
-
+const LONG_SOUND_SECONDS : float = 2.8
 
 @export_category("Beat Metrics")
 @export_range(40, 240, 1) var BPM : int = 120
@@ -81,6 +81,7 @@ var BEAT : AudioStream
 @onready var setting_popup_button: Button = %SettingPopupButton
 @onready var sound_popup_panel: SoundPopupPanel = %SoundPopupPanel
 @onready var sound_popup_button: ScrollingButton = %SoundPopupButton
+
 
 
 var generated_step_count : int = 0
@@ -266,6 +267,8 @@ func play_current_step():
 	
 	if note_ticks.has(tick_position):
 		beat_player.play()
+	elif BEAT.get_length() > LONG_SOUND_SECONDS:
+		beat_player.stop()
 
 
 func move_bar():

@@ -42,16 +42,9 @@ theme = ExtResource("2_s7juw")
 [node name="SettingPopupButton" type="Button" parent="." unique_id=1864822999]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
 offset_top = 6.0
 offset_right = 66.0
 offset_bottom = 150.0
-grow_horizontal = 0
-grow_vertical = 0
 scale = Vector2(0.5, 0.5)
 theme = ExtResource("4_d88d7")
 toggle_mode = true
@@ -100,9 +93,6 @@ unique_name_in_owner = true
 position = Vector2(30.624992, 160)
 texture = ExtResource("3_tqt8m")
 
-[node name="TempoTimer" type="Timer" parent="." unique_id=51364159]
-unique_name_in_owner = true
-
 [node name="BeatPlayer" type="AudioStreamPlayer" parent="." unique_id=2109130819]
 unique_name_in_owner = true
 
@@ -119,4 +109,3 @@ texture = ExtResource("8_b0a7t")
 [connection signal="toggled" from="SoundPopupButton" to="." method="_on_sound_popup_button_toggled"]
 [connection signal="pressed" from="PlayStopButton" to="PlayStopButton" method="_on_pressed"]
 [connection signal="toggled" from="PlayStopButton" to="." method="_on_run_toggled"]
-[connection signal="timeout" from="TempoTimer" to="." method="_on_tempo_timer_timeout"]
