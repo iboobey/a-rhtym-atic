@@ -28,10 +28,12 @@ theme_override_constants/separation = 8
 [node name="SoundOptionButton" type="OptionButton" parent="MarginContainer/VBoxContainer" unique_id=1009669294]
 unique_name_in_owner = true
 layout_mode = 2
+tooltip_text = "Instrument for this row"
 
 [node name="PreviewButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1506273248]
 unique_name_in_owner = true
 layout_mode = 2
+tooltip_text = "Preview the selected instrument"
 text = "PREVIEW"
 
 [node name="PreviewPlayer" type="AudioStreamPlayer" parent="." unique_id=1802009661]

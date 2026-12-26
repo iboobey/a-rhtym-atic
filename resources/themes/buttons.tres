@@ -58,6 +58,7 @@ texture_margin_right = 24.0
 texture_margin_bottom = 37.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3p4eu"]
+content_margin_bottom = 6.0
 texture = ExtResource("9_ndqm6")
 texture_margin_left = 16.0
 region_rect = Rect2(0, 0, 126, 105)
@@ -107,6 +108,24 @@ texture = ExtResource("9_mvkau")
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_y4yii"]
 texture = ExtResource("9_mvkau")
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fioon"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j20w6"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.11372549, 0.12156863, 0.13333334, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.101960786, 0.10980392, 0.11764706, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [resource]
 Button/font_sizes/font_size = 20
 Button/fonts/font = ExtResource("1_3p4eu")
@@ -132,4 +151,6 @@ SpinBox/styles/up_background = SubResource("StyleBoxTexture_mvkau")
 SpinBox/styles/up_background_disabled = SubResource("StyleBoxTexture_tcoov")
 SpinBox/styles/up_background_hovered = SubResource("StyleBoxTexture_fioon")
 SpinBox/styles/up_background_pressed = SubResource("StyleBoxTexture_y4yii")
+TooltipLabel/styles/normal = SubResource("StyleBoxEmpty_fioon")
+TooltipPanel/styles/panel = SubResource("StyleBoxFlat_j20w6")
 VBoxContainer/constants/separation = 12

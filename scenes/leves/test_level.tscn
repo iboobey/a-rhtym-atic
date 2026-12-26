@@ -13,6 +13,18 @@
 [ext_resource type="Texture2D" uid="uid://cdt7skd6yhiq0" path="res://graphics/main_ui/icons/Left.svg" id="11_gwh2c"]
 [ext_resource type="Texture2D" uid="uid://cl25cni3jpmx4" path="res://graphics/main_ui/icons/Right.svg" id="12_1asvu"]
 
+[sub_resource type="InputEventKey" id="InputEventKey_t0mem"]
+device = -1
+keycode = 32
+unicode = 32
+
+[sub_resource type="InputEventKey" id="InputEventKey_htqsk"]
+device = -1
+keycode = 4194309
+
+[sub_resource type="Shortcut" id="Shortcut_j20w6"]
+events = [SubResource("InputEventKey_t0mem"), SubResource("InputEventKey_htqsk")]
+
 [node name="Test_Level" type="Node2D" unique_id=1259883874]
 
 [node name="GUI" type="Node2D" parent="." unique_id=1629768042]
@@ -49,30 +61,35 @@ CONTROLLER = NodePath("../../../SequencerController")
 layout_mode = 2
 START_SOUND = "Snare 04"
 SUBDIVISIONS_PER_BEAT = 2
+PRESSED_BEAT_COLOR = Color(1, 0.5411765, 0.11764706, 1)
 CONTROLLER = NodePath("../../../SequencerController")
 
 [node name="SequencerRow3" parent="SequencerMargin/SequencerVBox" unique_id=1891212642 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
 START_SOUND = "Open Hi-Hat 02"
 SUBDIVISIONS_PER_BEAT = 2
+PRESSED_BEAT_COLOR = Color(1, 0.88235295, 0.3019608, 1)
 CONTROLLER = NodePath("../../../SequencerController")
 
 [node name="SequencerRow4" parent="SequencerMargin/SequencerVBox" unique_id=1694069120 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
 START_SOUND = "Bass Slap 01"
 SUBDIVISIONS_PER_BEAT = 2
+PRESSED_BEAT_COLOR = Color(0.23921569, 1, 0.5411765, 1)
 CONTROLLER = NodePath("../../../SequencerController")
 
 [node name="SequencerRow5" parent="SequencerMargin/SequencerVBox" unique_id=2014811952 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
 START_SOUND = "Piano"
 SUBDIVISIONS_PER_BEAT = 2
+PRESSED_BEAT_COLOR = Color(0.18039216, 0.8509804, 1, 1)
 CONTROLLER = NodePath("../../../SequencerController")
 
 [node name="SequencerRow6" parent="SequencerMargin/SequencerVBox" unique_id=674651700 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
 START_SOUND = "Crash 01"
 SUBDIVISIONS_PER_BEAT = 2
+PRESSED_BEAT_COLOR = Color(0.6156863, 0.41960785, 1, 1)
 CONTROLLER = NodePath("../../../SequencerController")
 
 [node name="SequencerController" type="Control" parent="." unique_id=2020427269 node_paths=PackedStringArray("SEQUENCER_CONTAINER", "PLAY_STOP_BUTTON", "LOOPS_SPIN_BOX", "CLEAR_BUTTON", "SUBDIVISIONS_PER_BEAT_BUTTON", "BEATS_PER_BAR_BUTTON", "BPM_BUTTON", "VOLUME_SLIDER", "ADD_CHUNK_BUTTON", "REMOVE_CHUNK_BUTTON", "NAVIGATE_CHUNK_LEFT", "NAVIGATE_CHUNK_RIGTH", "START_RECORDING", "STOP_RECORDING_DOWNLOAD", "DOWNLOAD_RECORDING", "INFO_TEXT")]
@@ -128,8 +145,12 @@ custom_minimum_size = Vector2(128, 65)
 custom_maximum_size = Vector2(128, 65)
 layout_mode = 2
 size_flags_horizontal = 4
+tooltip_text = "Play / Stop your beat"
+focus_mode = 0
 theme = ExtResource("6_51eje")
 toggle_mode = true
+shortcut = SubResource("Shortcut_j20w6")
+shortcut_in_tooltip = false
 text = "PLAY"
 
 [node name="StartRecording" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons" unique_id=879493926]
@@ -138,6 +159,8 @@ custom_minimum_size = Vector2(65, 65)
 custom_maximum_size = Vector2(65, 65)
 layout_mode = 2
 size_flags_horizontal = 4
+tooltip_text = "Record you beat"
+focus_mode = 0
 theme = ExtResource("6_51eje")
 text = "
 "
@@ -150,6 +173,8 @@ custom_minimum_size = Vector2(65, 65)
 custom_maximum_size = Vector2(65, 65)
 layout_mode = 2
 size_flags_horizontal = 4
+tooltip_text = "Stop and save your recording"
+focus_mode = 0
 theme = ExtResource("6_51eje")
 icon = ExtResource("7_38s32")
 icon_alignment = 1
@@ -158,11 +183,11 @@ icon_alignment = 1
 unique_name_in_owner = true
 clip_contents = true
 layout_mode = 2
+tooltip_text = "How many loops to record"
 theme = ExtResource("6_51eje")
 min_value = 1.0
 max_value = 64.0
 value = 1.0
-alignment = 1
 suffix = "LOOP"
 
 [node name="ClearButton" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons" unique_id=752648732]
@@ -170,6 +195,8 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(65, 65)
 custom_maximum_size = Vector2(65, 65)
 layout_mode = 2
+tooltip_text = "Clear all notes"
+focus_mode = 0
 theme = ExtResource("6_51eje")
 icon = ExtResource("8_y0uid")
 icon_alignment = 1
@@ -190,6 +217,7 @@ theme = ExtResource("6_51eje")
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 5
+tooltip_text = "Beats per bar for all rows"
 theme = ExtResource("6_51eje")
 min_value = 1.0
 max_value = 12.0
@@ -201,6 +229,7 @@ suffix = "BEAT"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 5
+tooltip_text = "BPM (Beats Per Minute)"
 theme = ExtResource("6_51eje")
 min_value = 60.0
 max_value = 240.0
@@ -215,6 +244,7 @@ custom_maximum_size = Vector2(192, 90)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+tooltip_text = "Subdivision for all rows"
 theme = ExtResource("6_51eje")
 alignment = 1
 selected = 1
@@ -250,6 +280,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(108, 65)
 custom_maximum_size = Vector2(108, 65)
 layout_mode = 2
+tooltip_text = "Add 4 beats"
 theme = ExtResource("6_51eje")
 icon = ExtResource("9_1qegw")
 icon_alignment = 1
@@ -259,6 +290,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(108, 65)
 custom_maximum_size = Vector2(108, 65)
 layout_mode = 2
+tooltip_text = "Remove the last 4 beats"
 theme = ExtResource("6_51eje")
 icon = ExtResource("10_wbblm")
 icon_alignment = 1
@@ -274,6 +306,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 108)
 custom_maximum_size = Vector2(48, 108)
 layout_mode = 2
+tooltip_text = "Scroll Left"
 theme = ExtResource("6_51eje")
 icon = ExtResource("11_gwh2c")
 icon_alignment = 1
@@ -283,6 +316,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 108)
 custom_maximum_size = Vector2(48, 108)
 layout_mode = 2
+tooltip_text = "Scroll right"
 theme = ExtResource("6_51eje")
 icon = ExtResource("12_1asvu")
 icon_alignment = 1
@@ -295,6 +329,7 @@ offset_left = 818.0
 offset_top = 639.0
 offset_right = 1200.0
 offset_bottom = 729.0
+tooltip_text = "Master volume"
 theme = ExtResource("6_51eje")
 max_value = 1.0
 step = 0.001
@@ -317,7 +352,7 @@ offset_right = 1232.0
 offset_bottom = 118.0
 size_flags_vertical = 1
 theme = ExtResource("6_51eje")
-text = "Info Text Will Be Displayed"
+text = "Click squares to make a beat, then press PLAY!"
 clip_text = true
 script = ExtResource("6_ekil5")
 DEFAULT_TEXT = "Info Text Will Be Displayed"

@@ -437,6 +437,7 @@ func save_recording():
 			return
 	
 		JavaScriptBridge.download_buffer(wav_bytes, file_name, "audio/wav")
+		print_info("Downloaded: "+ file_name)
 	else:
 		var downloads_dir: String = OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
 		if downloads_dir.is_empty():
