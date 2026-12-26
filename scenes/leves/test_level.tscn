@@ -3,7 +3,6 @@
 [ext_resource type="Texture2D" uid="uid://rs2mw6n1xch3" path="res://graphics/main_ui/Godot.png" id="1_htqsk"]
 [ext_resource type="Script" uid="uid://dlc3i5q3jkbwa" path="res://scripts/elements/sequencer_controller.gd" id="1_jgodg"]
 [ext_resource type="PackedScene" uid="uid://cuo2622vx62e" path="res://scenes/elements/sequencer_row.tscn" id="2_beyef"]
-[ext_resource type="AudioStream" uid="uid://cldh5r1tguvj6" path="res://music/bassdrum01.ogg" id="3_jgodg"]
 [ext_resource type="Theme" uid="uid://d1f8xvlhd0c0s" path="res://resources/themes/buttons.tres" id="6_51eje"]
 [ext_resource type="Script" uid="uid://cpsebwqm2ermh" path="res://scripts/elements/info_text.gd" id="6_ekil5"]
 [ext_resource type="Texture2D" uid="uid://coytm2xn03spq" path="res://graphics/main_ui/icons/StartRecord.svg" id="6_htqsk"]
@@ -41,41 +40,40 @@ theme_override_constants/margin_bottom = 6
 layout_mode = 2
 theme_override_constants/separation = 79
 
-[node name="SequencerRow" parent="SequencerMargin/SequencerVBox" unique_id=6023535 instance=ExtResource("2_beyef")]
+[node name="SequencerRow" parent="SequencerMargin/SequencerVBox" unique_id=6023535 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
-BEAT = ExtResource("3_jgodg")
 SUBDIVISIONS_PER_BEAT = 2
-PRESSED_BEAT_COLOR = Color(1, 0.11804104, 0.8428738, 1)
+CONTROLLER = NodePath("../../../SequencerController")
 
-[node name="SequencerRow2" parent="SequencerMargin/SequencerVBox" unique_id=939393395 instance=ExtResource("2_beyef")]
+[node name="SequencerRow2" parent="SequencerMargin/SequencerVBox" unique_id=939393395 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
-BEAT = ExtResource("3_jgodg")
+START_SOUND = "Snare 04"
 SUBDIVISIONS_PER_BEAT = 2
-PRESSED_BEAT_COLOR = Color(1, 0.11804104, 0.8428738, 1)
+CONTROLLER = NodePath("../../../SequencerController")
 
-[node name="SequencerRow3" parent="SequencerMargin/SequencerVBox" unique_id=1891212642 instance=ExtResource("2_beyef")]
+[node name="SequencerRow3" parent="SequencerMargin/SequencerVBox" unique_id=1891212642 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
-BEAT = ExtResource("3_jgodg")
+START_SOUND = "Open Hi-Hat 02"
 SUBDIVISIONS_PER_BEAT = 2
-PRESSED_BEAT_COLOR = Color(1, 0.11804104, 0.8428738, 1)
+CONTROLLER = NodePath("../../../SequencerController")
 
-[node name="SequencerRow4" parent="SequencerMargin/SequencerVBox" unique_id=1694069120 instance=ExtResource("2_beyef")]
+[node name="SequencerRow4" parent="SequencerMargin/SequencerVBox" unique_id=1694069120 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
-BEAT = ExtResource("3_jgodg")
+START_SOUND = "Bass Slap 01"
 SUBDIVISIONS_PER_BEAT = 2
-PRESSED_BEAT_COLOR = Color(1, 0.11804104, 0.8428738, 1)
+CONTROLLER = NodePath("../../../SequencerController")
 
-[node name="SequencerRow5" parent="SequencerMargin/SequencerVBox" unique_id=2014811952 instance=ExtResource("2_beyef")]
+[node name="SequencerRow5" parent="SequencerMargin/SequencerVBox" unique_id=2014811952 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
-BEAT = ExtResource("3_jgodg")
+START_SOUND = "Piano"
 SUBDIVISIONS_PER_BEAT = 2
-PRESSED_BEAT_COLOR = Color(1, 0.11804104, 0.8428738, 1)
+CONTROLLER = NodePath("../../../SequencerController")
 
-[node name="SequencerRow6" parent="SequencerMargin/SequencerVBox" unique_id=674651700 instance=ExtResource("2_beyef")]
+[node name="SequencerRow6" parent="SequencerMargin/SequencerVBox" unique_id=674651700 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
-BEAT = ExtResource("3_jgodg")
+START_SOUND = "Crash 01"
 SUBDIVISIONS_PER_BEAT = 2
-PRESSED_BEAT_COLOR = Color(1, 0.11804104, 0.8428738, 1)
+CONTROLLER = NodePath("../../../SequencerController")
 
 [node name="SequencerController" type="Control" parent="." unique_id=2020427269 node_paths=PackedStringArray("SEQUENCER_CONTAINER", "PLAY_STOP_BUTTON", "LOOPS_SPIN_BOX", "CLEAR_BUTTON", "SUBDIVISIONS_PER_BEAT_BUTTON", "BEATS_PER_BAR_BUTTON", "BPM_BUTTON", "VOLUME_SLIDER", "ADD_CHUNK_BUTTON", "REMOVE_CHUNK_BUTTON", "NAVIGATE_CHUNK_LEFT", "NAVIGATE_CHUNK_RIGTH", "START_RECORDING", "STOP_RECORDING_DOWNLOAD", "DOWNLOAD_RECORDING", "INFO_TEXT")]
 layout_mode = 3

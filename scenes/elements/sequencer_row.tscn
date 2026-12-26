@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://b6y0g2d5s0tm0" path="res://scripts/elements/play_stop_button.gd" id="3_ir5l7"]
 [ext_resource type="Texture2D" uid="uid://llc43ns1jqds" path="res://graphics/sequencer/play_stop_button_circle.svg" id="3_tqt8m"]
 [ext_resource type="Theme" uid="uid://d1f8xvlhd0c0s" path="res://resources/themes/buttons.tres" id="4_d88d7"]
+[ext_resource type="Texture2D" uid="uid://wb8e6fxbrx34" path="res://graphics/sequencer/Settings.svg" id="6_j20w6"]
 [ext_resource type="Texture2D" uid="uid://87e3hogsmu27" path="res://graphics/sequencer/Bar.svg" id="8_b0a7t"]
 [ext_resource type="Script" uid="uid://do6bhy2thwvft" path="res://scripts/elements/scrolling_button.gd" id="9_b0a7t"]
 
@@ -40,13 +41,35 @@ theme = ExtResource("2_s7juw")
 
 [node name="SettingPopupButton" type="Button" parent="." unique_id=1864822999]
 unique_name_in_owner = true
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
 offset_top = 6.0
 offset_right = 66.0
 offset_bottom = 150.0
+grow_horizontal = 0
+grow_vertical = 0
 scale = Vector2(0.5, 0.5)
 theme = ExtResource("4_d88d7")
 toggle_mode = true
+
+[node name="SettingIcon" type="TextureRect" parent="SettingPopupButton" unique_id=827726725]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -2.000001
+offset_right = 98.999985
+offset_bottom = 218.99997
+scale = Vector2(0.4, 0.4)
+mouse_filter = 2
+texture = ExtResource("6_j20w6")
+expand_mode = 1
+stretch_mode = 3
 
 [node name="SoundPopupButton" type="Button" parent="." unique_id=944991460]
 unique_name_in_owner = true

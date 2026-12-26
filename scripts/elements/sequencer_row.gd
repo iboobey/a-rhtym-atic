@@ -13,7 +13,43 @@ const SCROLL_TWEEN_DURATION : float = 0.16
 
 @export_category("Beat Metrics")
 @export_range(40, 240, 1) var BPM : int = 120
-@export var BEAT : AudioStream
+@export_enum(
+	"Acoustic Bass Drum 02",
+	"Bass Drum",
+	"Bass Slap 01",
+	"Bass Slap 02",
+	"Cello",
+	"Church Organ 04",
+	"Crash 01",
+	"Crash 02",
+	"Dong 01",
+	"Dong 02",
+	"Dong 03",
+	"Flute",
+	"Harpsichord",
+	"Hit 01",
+	"Hit 02",
+	"Muffled Snare",
+	"Open Hi-Hat 02",
+	"Piano",
+	"Ride 01",
+	"Ride 02",
+	"Snaph",
+	"Snare 04",
+	"Snare 07",
+	"Snare Rim",
+	"Soft Kick 02",
+	"Steel Guitar",
+	"Tom 05",
+	"Trumpet",
+	"Violin Double Stop",
+	"Violin Fingered",
+	"Violin Pizzicato"
+) var START_SOUND : String = "Bass Drum"
+
+var BEAT : AudioStream
+
+@export var STARTER_NOTES : Array[int] = []
 
 @export_range(1, 12, 1) var BEATS_PER_BAR : int = 4
 @export_enum("Quarter:1",
@@ -29,7 +65,7 @@ const SCROLL_TWEEN_DURATION : float = 0.16
 @export_category("Beat Appearance")
 @export var BEAT_COLOR_A : Color = Color.from_rgba8(42, 45, 48)
 @export var BEAT_COLOR_B : Color = Color.from_rgba8(51, 54, 57)
-@export var PRESSED_BEAT_COLOR : Color = Color.WHITE
+@export var PRESSED_BEAT_COLOR : Color = Color("ff1ed7")
 
 @export_range(128.0, 1280.0, 1.0) var GRID_LENGHT : float = 1024.0
 @export_range(0, 16, 1) var CELL_GAP : int = 0 
@@ -45,8 +81,6 @@ const SCROLL_TWEEN_DURATION : float = 0.16
 @onready var setting_popup_button: Button = %SettingPopupButton
 @onready var sound_popup_panel: SoundPopupPanel = %SoundPopupPanel
 @onready var sound_popup_button: ScrollingButton = %SoundPopupButton
-
-
 
 
 var generated_step_count : int = 0
@@ -79,13 +113,19 @@ func _ready() -> void:
 		1.0
 	)
 	
+	settings_popup_panel.note_color_changed.connect(_on_note_color_changed)
+	settings_popup_panel.set_note_color(PRESSED_BEAT_COLOR)
+	
 	GRID_LENGHT /= beat_h_box.scale.x
 	apply_grid_width()
 	
-	sound_popup_button.set_scrolling_text(sound_popup_panel.selected_sound_name(BEAT))
-	
 	default_bar_pos = bar.position
+	
+	BEAT = SoundPopupPanel.SOUNDS[START_SOUND]
+	
+	sound_popup_button.set_scrolling_text(sound_popup_panel.selected_sound_name(BEAT))
 	beat_player.stream = BEAT
+	
 	rebuild_grid()
 
 
@@ -537,6 +577,7 @@ func lock_popups(locked : bool):
 	if locked:
 		close_popups()
 	
+	%SettingIcon.modulate.a = 0.25 if locked else 1.0
 	setting_popup_button.disabled = locked
 	sound_popup_button.disabled = locked
 
@@ -549,3 +590,17 @@ func close_popups():
 func _on_sound_popup_panel_popup_hide() -> void:
 	sound_popup_button.set_pressed_no_signal(false)
 	sound_popup_panel.preview_player.stop()
+
+
+func add_starter_notes():
+	var ticks_per_step : int = int(float(TICKS_PER_BEAT) / float(SUBDIVISIONS_PER_BEAT))
+	for step in STARTER_NOTES:
+		note_ticks.append(step * ticks_per_step)
+
+
+func _on_note_color_changed(color : Color):
+	PRESSED_BEAT_COLOR = color
+	
+	for cell in beat_array:
+		if cell.button_pressed:
+			cell.modulate = color

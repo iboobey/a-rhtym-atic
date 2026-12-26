@@ -329,6 +329,7 @@ func auto_scroll_playheads():
 			
 			if needed_scroll > 0:
 				scroll_sequencer(sequencer, needed_scroll)
+				largest_scroll = maxi(largest_scroll, needed_scroll)
 	
 	for sequencer in get_sequencers():
 		if not sequencer.running and largest_scroll > 0:
