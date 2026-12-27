@@ -247,6 +247,7 @@ func _on_add_chunk_button_pressed() -> void:
 	
 	for sequencer in sequencers:
 		if sequencer.running:
+			print_info("Press STOP before adding a chunk.")
 			return
 	
 	for sequencer in sequencers:
@@ -370,7 +371,6 @@ func _on_start_recording_pressed() -> void:
 	
 	recording_loop_ticks = get_longest_loop_ticks()
 	recording_end_tick = recording_loop_ticks * loops
-	print("record end in :", recording_end_tick)
 	
 	record_effect.set_recording_active(true)
 	set_recording_state(true)
@@ -561,6 +561,8 @@ func stop_all_sequencers():
 	
 	for sequencer in get_sequencers():
 		sequencer.set_transport_enabled(false)
+	
+	teleport_sequencer_to_start()
 
 
 func get_longest_loop_ticks():
