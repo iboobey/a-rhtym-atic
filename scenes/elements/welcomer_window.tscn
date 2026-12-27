@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://cvao44addjur2"]
+
+[ext_resource type="Script" uid="uid://bqmpd6fda2uag" path="res://scripts/elements/welcomer_window.gd" id="1_ednuv"]
+[ext_resource type="Theme" uid="uid://d1f8xvlhd0c0s" path="res://resources/themes/buttons.tres" id="1_kf6io"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cbdt1"]
+bg_color = Color(0, 0, 0, 0.5019608)
+
+[node name="WelcomerWindow" type="CanvasLayer" unique_id=811918050]
+script = ExtResource("1_ednuv")
+
+[node name="Panel" type="Panel" parent="." unique_id=1378840800]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cbdt1")
+
+[node name="OuterMargin" type="MarginContainer" parent="." unique_id=1531984212]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_kf6io")
+theme_override_constants/margin_left = 360
+theme_override_constants/margin_top = 54
+theme_override_constants/margin_right = 360
+theme_override_constants/margin_bottom = 54
+
+[node name="BG" type="Panel" parent="OuterMargin" unique_id=1670053681]
+layout_mode = 2
+theme = ExtResource("1_kf6io")
+
+[node name="InternalMargin" type="MarginContainer" parent="OuterMargin" unique_id=36370298]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="WelcomeVBox" type="VBoxContainer" parent="OuterMargin/InternalMargin" unique_id=603558330]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="OuterMargin/InternalMargin/WelcomeVBox" unique_id=675904176]
+layout_mode = 2
+text = "How To PLAY ?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TutorialText" type="RichTextLabel" parent="OuterMargin/InternalMargin/WelcomeVBox" unique_id=1331581772]
+layout_mode = 2
+theme_override_constants/line_separation = 4
+bbcode_enabled = true
+text = "[center][font_size=24]Make a beat![/font_size]
+[font_size=20]
+[color=#ff1ed7]1.[/color] Click the squares to add notes.
+[color=#ff8a1e]2.[/color] Press [b]PLAY[/b] to hear your beat.
+[color=#ffc93d]3.[/color] Click a sound's name to change it.
+[color=#3dff8a]4.[/color] Press [b]REC[/b] to download it.
+[/font_size]
+[center][font_size=16][color=#ff7b6b]Not sure what a button does?  Hover over it![/color][/font_size]
+"
+fit_content = true
+
+[node name="StartButton" type="Button" parent="OuterMargin/InternalMargin/WelcomeVBox" unique_id=1946760525]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Preview the selected instrument"
+theme_override_font_sizes/font_size = 32
+text = "START"
+
+[connection signal="pressed" from="OuterMargin/InternalMargin/WelcomeVBox/StartButton" to="." method="_on_start_button_pressed"]
