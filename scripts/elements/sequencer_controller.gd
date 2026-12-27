@@ -494,6 +494,7 @@ func start_transport(reset_to_zero : bool = true):
 	
 	transport_anchor_usec = Time.get_ticks_usec()
 	transport_running = true
+	INFO_TEXT.switch_to_after_play_text()
 	advance_shared_clock()
 
 

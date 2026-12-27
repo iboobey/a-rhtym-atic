@@ -163,7 +163,7 @@ custom_minimum_size = Vector2(65, 65)
 custom_maximum_size = Vector2(65, 65)
 layout_mode = 2
 size_flags_horizontal = 4
-tooltip_text = "Record you beat"
+tooltip_text = "Record your beat"
 focus_mode = 0
 theme = ExtResource("6_51eje")
 text = "
@@ -359,7 +359,6 @@ theme = ExtResource("6_51eje")
 text = "Click squares to make a beat, then press PLAY!"
 clip_text = true
 script = ExtResource("6_ekil5")
-DEFAULT_TEXT = "Info Text Will Be Displayed"
 RETURN_TO_DEFAULT_AFTER = 6.0
 
 [connection signal="toggled" from="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/PlayStopButton" to="SequencerController" method="_on_play_stop_button_toggled"]

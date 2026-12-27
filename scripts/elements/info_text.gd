@@ -3,7 +3,8 @@ class_name InfoText
 
 @export var STEP_DELAY := 0.12
 @export var END_PAUSE := 0.6
-@export var DEFAULT_TEXT : String = "Info Text"
+@export var STARTER_TEXT : String = "Click squares to make a beat, then press PLAY!"
+@export var AFTER_PLAY_TEXT : String = "Info text will be displayed."
 @export var RETURN_TO_DEFAULT_AFTER : float = 5.0
 
 var full_text: String
@@ -40,7 +41,7 @@ func set_ticker_text(new_text : String):
 	ticker_timer.stop()
 	
 	default_reset_timer.stop()
-	if new_text != DEFAULT_TEXT:
+	if new_text != STARTER_TEXT:
 		default_reset_timer.start()
 	
 	call_deferred("check_text_width", generation)
@@ -92,5 +93,17 @@ func schedule_next_step():
 
 
 func _restore_default_text():
-	if full_text != DEFAULT_TEXT:
-		set_ticker_text(DEFAULT_TEXT)
+	if full_text != STARTER_TEXT:
+		set_ticker_text(STARTER_TEXT)
+
+
+func switch_to_after_play_text():
+	if STARTER_TEXT == AFTER_PLAY_TEXT:
+		return
+	
+	var showing_hint : bool = full_text == STARTER_TEXT
+	STARTER_TEXT = AFTER_PLAY_TEXT
+	
+	if showing_hint:
+		set_ticker_text(STARTER_TEXT)
+	
