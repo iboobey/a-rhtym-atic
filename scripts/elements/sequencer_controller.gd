@@ -20,6 +20,15 @@ class_name SequencerController
 @export var STOP_RECORDING_DOWNLOAD: Button
 @export var DOWNLOAD_RECORDING: Button
 @export var INFO_TEXT: InfoText
+@export var SEQUENCER_SCROLL : ScrollContainer
+
+const ROW_SCENE : PackedScene = preload("res://scenes/elements/sequencer_row.tscn")
+const MAX_ROWS : int = 12
+const NEW_ROW_SOUND : Array[String] = ["Tom 05", "Ride 01", "Snare Rim", "Cello", "Trumpet", "Dong 01"]
+const ROW_COLORS : Array[Color] = [
+	Color("ff1ed7"), Color("ff8a1e"), Color("ffe14d"),
+	Color("3dff8a"), Color("2ed9ff"), Color("9d6bff")
+]
 
 
 
@@ -84,10 +93,14 @@ func _ready() -> void:
 	sequencer_transport_array = get_sequencers()
 	
 	for sequencer in sequencer_transport_array:
-		sequencer.CONTROLLER = self
-		sequencer.playback_looped.connect(teleport_sequencer_to_start)
-		sequencer.playback_requested.connect(_on_sequencer_playback_requested)
-		sequencer.popup_clicked.connect(_on_any_popup_clicked)
+		connect_sequencer(sequencer)
+
+
+func connect_sequencer(sequencer : SequencerRow):
+	sequencer.CONTROLLER = self
+	sequencer.playback_looped.connect(teleport_sequencer_to_start)
+	sequencer.playback_requested.connect(_on_sequencer_playback_requested)
+	sequencer.popup_clicked.connect(_on_any_popup_clicked)
 
 
 func ready_record():
@@ -580,3 +593,53 @@ func get_longest_loop_ticks():
 func set_play_stop_button(is_playing : bool):
 	PLAY_STOP_BUTTON.set_pressed_no_signal(is_playing)
 	PLAY_STOP_BUTTON.text = "STOP" if is_playing else "PLAY"
+
+
+func _on_add_row_button_pressed() -> void:
+	var rows : Array[SequencerRow] = get_sequencers()
+	
+	if transport_running:
+		print_info("Press STOP before adding a row.")
+		return
+	
+	if rows.size() >= MAX_ROWS:
+		print_info("You can have up to %d rows." % MAX_ROWS)
+		return
+	
+	var new_row : SequencerRow = ROW_SCENE.instantiate()
+	new_row.START_SOUND = NEW_ROW_SOUND[rows.size() % NEW_ROW_SOUND.size()]
+	new_row.PRESSED_BEAT_COLOR = ROW_COLORS[rows.size() % ROW_COLORS.size()]
+	new_row.BEATS_PER_BAR = floori(BEATS_PER_BAR_BUTTON.value)
+	new_row.SUBDIVISIONS_PER_BEAT = SUBDIVISIONS_PER_BEAT_BUTTON.get_selected_id()
+	new_row.chunk_count = rows[0].chunk_count
+	
+	SEQUENCER_CONTAINER.add_child(new_row)
+	connect_sequencer(new_row)
+	sequencer_transport_array = get_sequencers()
+	teleport_sequencer_to_start()
+	
+	await get_tree().process_frame
+	await get_tree().process_frame
+	
+	SEQUENCER_SCROLL.scroll_vertical = int(SEQUENCER_SCROLL.get_v_scroll_bar().max_value)
+
+
+func _on_remove_row_button_pressed() -> void:
+	var rows : Array[SequencerRow] = get_sequencers()
+	var last_row : SequencerRow = rows.back()
+	
+	if transport_running:
+		print_info("Press STOP before removing a row.")
+		return
+	
+	if rows.size() <= 1:
+		print_info("You need at least one row.")
+		return
+	
+	if not last_row.note_ticks.is_empty():
+		print_info("Clear the last row's notes before removing it.")
+		return
+	
+	SEQUENCER_CONTAINER.remove_child(last_row)
+	last_row.queue_free()
+	sequencer_transport_array = get_sequencers()

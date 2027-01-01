@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Arhytmatic"
+config/name="A-RHYTM-ATIC"
 run/main_scene="uid://66r3824xxlg3"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://graphics/icon.svg"

@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://do6bhy2thwvft" path="res://scripts/elements/scrolling_button.gd" id="9_b0a7t"]
 
 [node name="SequencerRow" type="Control" unique_id=939393395]
+custom_minimum_size = Vector2(1091, 79)
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_c3e32")

@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://rs2mw6n1xch3" path="res://graphics/main_ui/Godot.png" id="1_htqsk"]
 [ext_resource type="Script" uid="uid://dlc3i5q3jkbwa" path="res://scripts/elements/sequencer_controller.gd" id="1_jgodg"]
 [ext_resource type="PackedScene" uid="uid://cuo2622vx62e" path="res://scenes/elements/sequencer_row.tscn" id="2_beyef"]
+[ext_resource type="Script" uid="uid://ckcm1ul0qf7sb" path="res://scripts/elements/sequencer_scroll.gd" id="3_38s32"]
 [ext_resource type="Theme" uid="uid://d1f8xvlhd0c0s" path="res://resources/themes/buttons.tres" id="6_51eje"]
 [ext_resource type="Script" uid="uid://cpsebwqm2ermh" path="res://scripts/elements/info_text.gd" id="6_ekil5"]
 [ext_resource type="Texture2D" uid="uid://coytm2xn03spq" path="res://graphics/main_ui/icons/StartRecord.svg" id="6_htqsk"]
@@ -42,67 +43,73 @@ position = Vector2(640, 360)
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("1_htqsk")
 
-[node name="SequencerMargin" type="MarginContainer" parent="." unique_id=1846784509]
-offset_left = 157.0
-offset_top = 164.0
+[node name="SequencerScroll" type="ScrollContainer" parent="." unique_id=886708721]
+offset_left = 34.0
+offset_top = 170.0
 offset_right = 1252.0
-offset_bottom = 652.0
+offset_bottom = 650.0
+horizontal_scroll_mode = 0
+scroll_hint_mode = 4
+script = ExtResource("3_38s32")
+SCROLL_STEP = 16
+
+[node name="SequencerMargin" type="MarginContainer" parent="SequencerScroll" unique_id=1846784509]
+layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 123
 
-[node name="SequencerVBox" type="VBoxContainer" parent="SequencerMargin" unique_id=1593148707]
+[node name="SequencerVBox" type="VBoxContainer" parent="SequencerScroll/SequencerMargin" unique_id=1593148707]
 layout_mode = 2
-theme_override_constants/separation = 79
+theme_override_constants/separation = 0
 
-[node name="SequencerRow" parent="SequencerMargin/SequencerVBox" unique_id=6023535 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
+[node name="SequencerRow" parent="SequencerScroll/SequencerMargin/SequencerVBox" unique_id=6023535 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
 SUBDIVISIONS_PER_BEAT = 2
-CONTROLLER = NodePath("../../../SequencerController")
+CONTROLLER = NodePath("../../../../SequencerController")
 
-[node name="SequencerRow2" parent="SequencerMargin/SequencerVBox" unique_id=939393395 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
+[node name="SequencerRow2" parent="SequencerScroll/SequencerMargin/SequencerVBox" unique_id=939393395 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
 START_SOUND = "Snare 04"
 SUBDIVISIONS_PER_BEAT = 2
 PRESSED_BEAT_COLOR = Color(1, 0.5411765, 0.11764706, 1)
-CONTROLLER = NodePath("../../../SequencerController")
+CONTROLLER = NodePath("../../../../SequencerController")
 
-[node name="SequencerRow3" parent="SequencerMargin/SequencerVBox" unique_id=1891212642 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
+[node name="SequencerRow3" parent="SequencerScroll/SequencerMargin/SequencerVBox" unique_id=1891212642 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
 START_SOUND = "Open Hi-Hat 02"
 SUBDIVISIONS_PER_BEAT = 2
 PRESSED_BEAT_COLOR = Color(1, 0.88235295, 0.3019608, 1)
-CONTROLLER = NodePath("../../../SequencerController")
+CONTROLLER = NodePath("../../../../SequencerController")
 
-[node name="SequencerRow4" parent="SequencerMargin/SequencerVBox" unique_id=1694069120 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
+[node name="SequencerRow4" parent="SequencerScroll/SequencerMargin/SequencerVBox" unique_id=1694069120 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
 START_SOUND = "Bass Slap 01"
 SUBDIVISIONS_PER_BEAT = 2
 PRESSED_BEAT_COLOR = Color(0.23921569, 1, 0.5411765, 1)
-CONTROLLER = NodePath("../../../SequencerController")
+CONTROLLER = NodePath("../../../../SequencerController")
 
-[node name="SequencerRow5" parent="SequencerMargin/SequencerVBox" unique_id=2014811952 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
+[node name="SequencerRow5" parent="SequencerScroll/SequencerMargin/SequencerVBox" unique_id=2014811952 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
 START_SOUND = "Piano"
 SUBDIVISIONS_PER_BEAT = 2
 PRESSED_BEAT_COLOR = Color(0.18039216, 0.8509804, 1, 1)
-CONTROLLER = NodePath("../../../SequencerController")
+CONTROLLER = NodePath("../../../../SequencerController")
 
-[node name="SequencerRow6" parent="SequencerMargin/SequencerVBox" unique_id=674651700 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
+[node name="SequencerRow6" parent="SequencerScroll/SequencerMargin/SequencerVBox" unique_id=674651700 node_paths=PackedStringArray("CONTROLLER") instance=ExtResource("2_beyef")]
 layout_mode = 2
 START_SOUND = "Crash 01"
 SUBDIVISIONS_PER_BEAT = 2
 PRESSED_BEAT_COLOR = Color(0.6156863, 0.41960785, 1, 1)
-CONTROLLER = NodePath("../../../SequencerController")
+CONTROLLER = NodePath("../../../../SequencerController")
 
-[node name="SequencerController" type="Control" parent="." unique_id=2020427269 node_paths=PackedStringArray("SEQUENCER_CONTAINER", "PLAY_STOP_BUTTON", "LOOPS_SPIN_BOX", "CLEAR_BUTTON", "SUBDIVISIONS_PER_BEAT_BUTTON", "BEATS_PER_BAR_BUTTON", "BPM_BUTTON", "VOLUME_SLIDER", "ADD_CHUNK_BUTTON", "REMOVE_CHUNK_BUTTON", "NAVIGATE_CHUNK_LEFT", "NAVIGATE_CHUNK_RIGTH", "START_RECORDING", "STOP_RECORDING_DOWNLOAD", "DOWNLOAD_RECORDING", "INFO_TEXT")]
+[node name="SequencerController" type="Control" parent="." unique_id=2020427269 node_paths=PackedStringArray("SEQUENCER_CONTAINER", "PLAY_STOP_BUTTON", "LOOPS_SPIN_BOX", "CLEAR_BUTTON", "SUBDIVISIONS_PER_BEAT_BUTTON", "BEATS_PER_BAR_BUTTON", "BPM_BUTTON", "VOLUME_SLIDER", "ADD_CHUNK_BUTTON", "REMOVE_CHUNK_BUTTON", "NAVIGATE_CHUNK_LEFT", "NAVIGATE_CHUNK_RIGTH", "START_RECORDING", "STOP_RECORDING_DOWNLOAD", "DOWNLOAD_RECORDING", "INFO_TEXT", "SEQUENCER_SCROLL")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("1_jgodg")
-SEQUENCER_CONTAINER = NodePath("../SequencerMargin/SequencerVBox")
+SEQUENCER_CONTAINER = NodePath("../SequencerScroll/SequencerMargin/SequencerVBox")
 PLAY_STOP_BUTTON = NodePath("../MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/PlayStopButton")
 LOOPS_SPIN_BOX = NodePath("../MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/LoopsSpinBox")
 CLEAR_BUTTON = NodePath("../MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/ClearButton")
@@ -118,6 +125,7 @@ START_RECORDING = NodePath("../MassActionButtons/UIMargin/ButtonsHBox/PlayStopSa
 STOP_RECORDING_DOWNLOAD = NodePath("../MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/StopRecordingDownload")
 DOWNLOAD_RECORDING = NodePath("../MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/StopRecordingDownload")
 INFO_TEXT = NodePath("../InfoTextMargin/InfoText")
+SEQUENCER_SCROLL = NodePath("../SequencerScroll")
 
 [node name="MassActionButtons" type="Control" parent="." unique_id=1647095615]
 layout_mode = 3
@@ -367,6 +375,18 @@ script = ExtResource("6_ekil5")
 AFTER_PLAY_TEXT = "Hover over a button and see what it does!"
 RETURN_TO_DEFAULT_AFTER = 6.0
 
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=2117334356]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="AddRowButton" type="Button" parent="HBoxContainer" unique_id=1018204507]
+layout_mode = 2
+theme = ExtResource("6_51eje")
+
+[node name="RemoveRowButton" type="Button" parent="HBoxContainer" unique_id=488828946]
+layout_mode = 2
+theme = ExtResource("6_51eje")
+
 [connection signal="toggled" from="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/PlayStopButton" to="SequencerController" method="_on_play_stop_button_toggled"]
 [connection signal="pressed" from="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/StartRecording" to="SequencerController" method="_on_start_recording_pressed"]
 [connection signal="pressed" from="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/StopRecordingDownload" to="SequencerController" method="_on_stop_recording_download_pressed"]
@@ -381,3 +401,5 @@ RETURN_TO_DEFAULT_AFTER = 6.0
 [connection signal="button_down" from="MassActionButtons/UIMargin/ButtonsHBox/ChunkButtons/HBoxContainer3/NavigateChunkRigth" to="SequencerController" method="_on_navigate_chunk_rigth_button_down"]
 [connection signal="button_up" from="MassActionButtons/UIMargin/ButtonsHBox/ChunkButtons/HBoxContainer3/NavigateChunkRigth" to="SequencerController" method="_on_navigate_chunk_rigth_button_up"]
 [connection signal="value_changed" from="Volume" to="SequencerController" method="_on_volume_value_changed"]
+[connection signal="pressed" from="HBoxContainer/AddRowButton" to="SequencerController" method="_on_add_row_button_pressed"]
+[connection signal="pressed" from="HBoxContainer/RemoveRowButton" to="SequencerController" method="_on_remove_row_button_pressed"]
