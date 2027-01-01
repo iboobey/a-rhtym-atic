@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://66r3824xxlg3"]
 
 [ext_resource type="PackedScene" uid="uid://cvao44addjur2" path="res://scenes/elements/welcomer_window.tscn" id="1_38s32"]
-[ext_resource type="Texture2D" uid="uid://rs2mw6n1xch3" path="res://graphics/main_ui/Godot.png" id="1_htqsk"]
+[ext_resource type="Texture2D" uid="uid://55ht3cd8sdjl" path="res://graphics/main_ui/Godot.png" id="1_htqsk"]
 [ext_resource type="Script" uid="uid://dlc3i5q3jkbwa" path="res://scripts/elements/sequencer_controller.gd" id="1_jgodg"]
 [ext_resource type="PackedScene" uid="uid://cuo2622vx62e" path="res://scenes/elements/sequencer_row.tscn" id="2_beyef"]
 [ext_resource type="Script" uid="uid://ckcm1ul0qf7sb" path="res://scripts/elements/sequencer_scroll.gd" id="3_38s32"]
@@ -34,11 +34,7 @@ visible = false
 
 [node name="GUI" type="Node2D" parent="." unique_id=1629768042]
 
-[node name="Godot" type="Sprite2D" parent="GUI" unique_id=460682717]
-position = Vector2(640, 360)
-scale = Vector2(0.99302864, 0.94391245)
-
-[node name="Godot2" type="Sprite2D" parent="GUI" unique_id=1901910131]
+[node name="Godot" type="Sprite2D" parent="GUI" unique_id=1901910131]
 position = Vector2(640, 360)
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("1_htqsk")
@@ -137,14 +133,14 @@ offset_bottom = 40.0
 layout_mode = 0
 offset_right = 1280.0
 offset_bottom = 160.0
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_right = 32
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 24
 
 [node name="ButtonsHBox" type="HBoxContainer" parent="MassActionButtons/UIMargin" unique_id=548307730]
 layout_mode = 2
 theme = ExtResource("6_51eje")
-theme_override_constants/separation = 30
+theme_override_constants/separation = 19
 
 [node name="PlayStopSaveButtons" type="HBoxContainer" parent="MassActionButtons/UIMargin/ButtonsHBox" unique_id=1992584495]
 layout_mode = 2
@@ -290,8 +286,8 @@ theme = ExtResource("6_51eje")
 
 [node name="AddChunkButton" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/ChunkButtons/HBoxContainer2" unique_id=1041814511]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(108, 65)
-custom_maximum_size = Vector2(108, 65)
+custom_minimum_size = Vector2(54, 70)
+custom_maximum_size = Vector2(54, 70)
 layout_mode = 2
 tooltip_text = "Add 4 beats"
 focus_mode = 0
@@ -301,8 +297,8 @@ icon_alignment = 1
 
 [node name="RemoveChunkButton" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/ChunkButtons/HBoxContainer2" unique_id=891289728]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(108, 65)
-custom_maximum_size = Vector2(108, 65)
+custom_minimum_size = Vector2(54, 70)
+custom_maximum_size = Vector2(54, 70)
 layout_mode = 2
 tooltip_text = "Remove the last 4 beats"
 focus_mode = 0
@@ -336,6 +332,33 @@ tooltip_text = "Scroll right"
 focus_mode = 0
 theme = ExtResource("6_51eje")
 icon = ExtResource("12_1asvu")
+icon_alignment = 1
+
+[node name="HBoxContainer4" type="HBoxContainer" parent="MassActionButtons/UIMargin/ButtonsHBox" unique_id=1216431117]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme = ExtResource("6_51eje")
+theme_override_constants/separation = 8
+
+[node name="AddRowButton" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/HBoxContainer4" unique_id=1018204507]
+custom_minimum_size = Vector2(56, 108)
+custom_maximum_size = Vector2(64, 108)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Add a row"
+theme = ExtResource("6_51eje")
+icon = ExtResource("9_1qegw")
+icon_alignment = 1
+
+[node name="RemoveRowButton" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/HBoxContainer4" unique_id=488828946]
+custom_minimum_size = Vector2(56, 108)
+custom_maximum_size = Vector2(64, 108)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Remove the last row"
+theme = ExtResource("6_51eje")
+icon = ExtResource("10_wbblm")
 icon_alignment = 1
 
 [node name="Volume" type="HSlider" parent="." unique_id=1163411148]
@@ -375,18 +398,6 @@ script = ExtResource("6_ekil5")
 AFTER_PLAY_TEXT = "Hover over a button and see what it does!"
 RETURN_TO_DEFAULT_AFTER = 6.0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=2117334356]
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="AddRowButton" type="Button" parent="HBoxContainer" unique_id=1018204507]
-layout_mode = 2
-theme = ExtResource("6_51eje")
-
-[node name="RemoveRowButton" type="Button" parent="HBoxContainer" unique_id=488828946]
-layout_mode = 2
-theme = ExtResource("6_51eje")
-
 [connection signal="toggled" from="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/PlayStopButton" to="SequencerController" method="_on_play_stop_button_toggled"]
 [connection signal="pressed" from="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/StartRecording" to="SequencerController" method="_on_start_recording_pressed"]
 [connection signal="pressed" from="MassActionButtons/UIMargin/ButtonsHBox/PlayStopSaveButtons/StopRecordingDownload" to="SequencerController" method="_on_stop_recording_download_pressed"]
@@ -400,6 +411,6 @@ theme = ExtResource("6_51eje")
 [connection signal="button_up" from="MassActionButtons/UIMargin/ButtonsHBox/ChunkButtons/HBoxContainer3/NavigateChunkLeft" to="SequencerController" method="_on_navigate_chunk_left_button_up"]
 [connection signal="button_down" from="MassActionButtons/UIMargin/ButtonsHBox/ChunkButtons/HBoxContainer3/NavigateChunkRigth" to="SequencerController" method="_on_navigate_chunk_rigth_button_down"]
 [connection signal="button_up" from="MassActionButtons/UIMargin/ButtonsHBox/ChunkButtons/HBoxContainer3/NavigateChunkRigth" to="SequencerController" method="_on_navigate_chunk_rigth_button_up"]
+[connection signal="pressed" from="MassActionButtons/UIMargin/ButtonsHBox/HBoxContainer4/AddRowButton" to="SequencerController" method="_on_add_row_button_pressed"]
+[connection signal="pressed" from="MassActionButtons/UIMargin/ButtonsHBox/HBoxContainer4/RemoveRowButton" to="SequencerController" method="_on_remove_row_button_pressed"]
 [connection signal="value_changed" from="Volume" to="SequencerController" method="_on_volume_value_changed"]
-[connection signal="pressed" from="HBoxContainer/AddRowButton" to="SequencerController" method="_on_add_row_button_pressed"]
-[connection signal="pressed" from="HBoxContainer/RemoveRowButton" to="SequencerController" method="_on_remove_row_button_pressed"]
