@@ -32,7 +32,7 @@ offset_left = 63.0
 offset_right = 1091.0
 offset_bottom = 80.0
 horizontal_scroll_mode = 3
-scroll_horizontal_by_default = true
+vertical_scroll_mode = 3
 scroll_hint_mode = 1
 
 [node name="BeatHBox" type="HBoxContainer" parent="BeatScroll" unique_id=1276138807]

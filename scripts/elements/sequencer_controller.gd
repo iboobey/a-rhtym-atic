@@ -617,11 +617,6 @@ func _on_add_row_button_pressed() -> void:
 	connect_sequencer(new_row)
 	sequencer_transport_array = get_sequencers()
 	teleport_sequencer_to_start()
-	
-	await get_tree().process_frame
-	await get_tree().process_frame
-	
-	SEQUENCER_SCROLL.scroll_vertical = int(SEQUENCER_SCROLL.get_v_scroll_bar().max_value)
 
 
 func _on_remove_row_button_pressed() -> void:
