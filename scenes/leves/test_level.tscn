@@ -40,10 +40,10 @@ scale = Vector2(0.25, 0.25)
 texture = ExtResource("1_htqsk")
 
 [node name="SequencerScroll" type="ScrollContainer" parent="." unique_id=886708721]
-offset_left = 34.0
-offset_top = 170.0
+offset_left = 13.0
+offset_top = 164.0
 offset_right = 1252.0
-offset_bottom = 650.0
+offset_bottom = 652.0
 theme = ExtResource("6_51eje")
 horizontal_scroll_mode = 0
 scroll_hint_mode = 4
@@ -54,7 +54,7 @@ SCROLL_STEP = 16
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/margin_left = 123
+theme_override_constants/margin_left = 131
 
 [node name="SequencerVBox" type="VBoxContainer" parent="SequencerScroll/SequencerMargin" unique_id=1593148707]
 layout_mode = 2
@@ -287,8 +287,8 @@ theme = ExtResource("6_51eje")
 
 [node name="AddChunkButton" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/ChunkButtons/HBoxContainer2" unique_id=1041814511]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 70)
-custom_maximum_size = Vector2(54, 70)
+custom_minimum_size = Vector2(51, 108)
+custom_maximum_size = Vector2(51, 108)
 layout_mode = 2
 tooltip_text = "Add 4 beats"
 focus_mode = 0
@@ -298,8 +298,8 @@ icon_alignment = 1
 
 [node name="RemoveChunkButton" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/ChunkButtons/HBoxContainer2" unique_id=891289728]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 70)
-custom_maximum_size = Vector2(54, 70)
+custom_minimum_size = Vector2(51, 108)
+custom_maximum_size = Vector2(51, 108)
 layout_mode = 2
 tooltip_text = "Remove the last 4 beats"
 focus_mode = 0
@@ -315,8 +315,8 @@ theme = ExtResource("6_51eje")
 
 [node name="NavigateChunkLeft" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/ChunkButtons/HBoxContainer3" unique_id=112195954]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 108)
-custom_maximum_size = Vector2(48, 108)
+custom_minimum_size = Vector2(51, 108)
+custom_maximum_size = Vector2(51, 108)
 layout_mode = 2
 tooltip_text = "Scroll Left"
 focus_mode = 0
@@ -326,8 +326,8 @@ icon_alignment = 1
 
 [node name="NavigateChunkRigth" type="Button" parent="MassActionButtons/UIMargin/ButtonsHBox/ChunkButtons/HBoxContainer3" unique_id=1670991955]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 108)
-custom_maximum_size = Vector2(48, 108)
+custom_minimum_size = Vector2(51, 108)
+custom_maximum_size = Vector2(51, 108)
 layout_mode = 2
 tooltip_text = "Scroll right"
 focus_mode = 0

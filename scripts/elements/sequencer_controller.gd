@@ -24,6 +24,7 @@ class_name SequencerController
 
 const ROW_SCENE : PackedScene = preload("res://scenes/elements/sequencer_row.tscn")
 const MAX_ROWS : int = 12
+const ROW_SCROLL_TIME : float = 0.35
 const NEW_ROW_SOUND : Array[String] = ["Tom 05", "Ride 01", "Snare Rim", "Cello", "Trumpet", "Dong 01"]
 const ROW_COLORS : Array[Color] = [
 	Color("ff1ed7"), Color("ff8a1e"), Color("ffe14d"),
@@ -60,6 +61,8 @@ var recording_active : bool = false
 
 
 var scroll_tween : Tween
+var row_scroll_tween : Tween
+
 var scroll_timer : Timer
 var held_scroll_value : int = 0
 
@@ -617,6 +620,11 @@ func _on_add_row_button_pressed() -> void:
 	connect_sequencer(new_row)
 	sequencer_transport_array = get_sequencers()
 	teleport_sequencer_to_start()
+	
+	await get_tree().process_frame
+	await get_tree().process_frame
+	
+	scroll_to_last_row()
 
 
 func _on_remove_row_button_pressed() -> void:
@@ -638,3 +646,16 @@ func _on_remove_row_button_pressed() -> void:
 	SEQUENCER_CONTAINER.remove_child(last_row)
 	last_row.queue_free()
 	sequencer_transport_array = get_sequencers()
+
+
+func scroll_to_last_row():
+	var scroll_bar : VScrollBar = SEQUENCER_SCROLL.get_v_scroll_bar()
+	var target_scroll : int = int(scroll_bar.max_value - scroll_bar.page)
+	
+	if is_instance_valid(row_scroll_tween):
+		row_scroll_tween.kill()
+	
+	row_scroll_tween = create_tween()
+	row_scroll_tween.set_ease(Tween.EASE_IN_OUT)
+	row_scroll_tween.set_trans(Tween.TRANS_SINE)
+	row_scroll_tween.tween_property(SEQUENCER_SCROLL, "scroll_vertical", target_scroll, ROW_SCROLL_TIME)
